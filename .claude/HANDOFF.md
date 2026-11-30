@@ -11,9 +11,10 @@
 Adds the owner's two rules ("ask well", "stop rules") in
 `skills/dev-team-orchestrator/references/ask-and-stop-rules.md`, with pointers from the skills; version
 1.7.1. Also adds "which model does what" (Opus high plans and reviews, Sonnet or Haiku medium gathers and
-builds; `balanced` now builds on Sonnet). Only the nine pinned sections changed on purpose were updated (`tests/fixtures/pinned-instructions.txt`). Pushed, **not reviewed**, no pull request. Still to decide: rule 5 in `.claude/CLAUDE.md` and
-`.OpenAI/AGENTS.md` (this repository's own working rules) still says to review until a round finds
-nothing; only the owner may change it.
+builds; `balanced` now builds on Sonnet). Only the nine pinned sections changed on purpose were updated (`tests/fixtures/pinned-instructions.txt`). Pushed, no pull request. Reviewed by a fresh Opus agent on 30 November 2026
+(three problems found, fixed in `7ff9a67`, re-checked clean at `90616ad`); not reviewed by Codex. Smaller points:
+issue #62. This repository's own rules 3 and 5 were changed on the owner's instruction of 30 November 2026,
+that the model and stop rules apply "in this and ALL ther dev on this device".
 
 ## START HERE — fresh session (written 17 November 2026, end of day)
 
