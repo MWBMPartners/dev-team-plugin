@@ -15,3 +15,6 @@ price band; then name, so the same inputs always give the same answer.
 
 Planning and review kinds of work have a minimum of tier 3 at every risk level; building kinds prefer tier 2 at
 most (`skills/dev-team-orchestrator/references/ask-and-stop-rules.md`, "Which model does what").
+
+For the builder and mechanical roles, building work (including migration, routine debugging and release plumbing)
+is never raised above tier 2 by the table. Planning and review work is.

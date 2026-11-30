@@ -1,6 +1,6 @@
 ---
 name: quick-edits
-description: "Deprecated alias for engineer (mechanical edits); removed in 2.1.0. Mechanical tier (Haiku). Use PROACTIVELY for fast, low-reasoning work — renames, formatting, import sorting, docstrings, boilerplate, simple find-and-replace across files, trivial config edits. Do not use for anything needing design judgment — route that to opus-builder or deep-architect."
+description: "Deprecated alias for engineer (mechanical edits); removed in 2.1.0. Mechanical tier (Haiku). Use PROACTIVELY for fast, low-reasoning work — renames, formatting, import sorting, docstrings, boilerplate, simple find-and-replace across files, trivial config edits. Do not use for anything needing design judgment — route building to sonnet-builder and design to deep-architect."
 model: haiku
 effort: medium
 tools: Read, Edit, Bash

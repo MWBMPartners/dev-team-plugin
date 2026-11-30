@@ -129,6 +129,15 @@ anything that ships, intelligence > taste > cost.
 
 ## Models that need approval first, and exact versions (added 17 November 2026)
 
+**Effort needs the same yes.** Any effort above high (extra-high, max, and the agent files that carry them) is
+premium: ask first, saying which task, why high is not enough, and that it costs more; one yes covers that one
+task. Without a yes, run at high. The engine enforces this: `route` answers `NEEDS_APPROVAL` for a cloud model
+that would run above high (after `escalateEffort`, or because the only agent file for that role and model is
+higher) until the request's `approved` list holds `effort-above-high`. Local models are free and exempt.
+
+**Building is not raised by risk.** `route` keeps a builder on the fast tier at high and critical risk and when
+`complex` is set: the plan and the review carry the difficulty.
+
 Two settings under `routing:` in `.dev-team/config.yml` (see `config-and-toggles.md`), also set in
 plain words for one session ("don't use Fable without asking", "use exactly this version"):
 

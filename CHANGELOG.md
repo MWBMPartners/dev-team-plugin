@@ -29,6 +29,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   high unless escalated; planning and review floors at tier 3; building prefers at most tier 2 (this lowers
   the minimum for complex building and refactoring at high risk from 3 to 2). Extra-high and max agents need
   approval.
+- **Engine:** `route` no longer raises a building job to the top tier for high or critical risk or `complex`
+  (review and planning floors are unchanged), and answers `NEEDS_APPROVAL` for effort above high until
+  `approved` holds `effort-above-high`.
+- **Serious now includes the unproven:** a critical claim that is not verified, and any unverified security or
+  data-loss claim, keeps a review from being clean.
 
 ### Added
 - Draft wiki pages (`docs/wiki-drafts/`) and a milestone and project-board setup guide (`.claude/plans/tracker-setup.md`), because the milestones, board and wiki could not be created with the tools available. Ten tracking issues (#50 to #59) were opened under #46.

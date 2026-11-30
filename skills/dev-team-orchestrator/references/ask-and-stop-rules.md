@@ -68,6 +68,8 @@ is its own) is still asked when it arises, one clear decision at a time if each 
 1. **Decide once and build.** Analysis and planning get one pass, plus one check where the work is risky.
 2. **Serious** means: data loss, security, broken or wrong behaviour a user would meet, or a broken build.
    Everything else, unlikely edge cases included, is **smaller**. Judge by that effect, not by who found it.
+   **Not proven counts too:** a critical claim that is not verified (failed, drifted, hollow or unverifiable),
+   and any unverified claim about security or data loss, is serious whatever severity it was given.
 3. **The review loop:** review, fix every serious problem, then re-check **only the fixes** (including
    anything they broke). A round is **clean when no serious problem remains**. It does not need to find
    nothing.

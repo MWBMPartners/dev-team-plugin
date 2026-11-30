@@ -65,13 +65,14 @@ const AGENT_FILES = {
   architect: { HIGH: 'architect-high', VERY_HIGH: 'architect', MAXIMUM: 'architect-max' },
   reviewer: { HIGH: 'reviewer', VERY_HIGH: 'reviewer-xhigh' },
 };
-// A tier-4 (principal) model uses the principal files for architect work.
-const PRINCIPAL = { VERY_HIGH: 'principal-xhigh', MAXIMUM: 'principal', HIGH: 'principal-xhigh' };
+// A tier-4 (principal) model uses the principal files for architect work. There is none at high effort, so the
+// level reported for it is the file's real one.
+const PRINCIPAL = { VERY_HIGH: 'principal-xhigh', MAXIMUM: 'principal' };
 
 /**
  * The Claude Code agent file for a role at an effort. `tier` is the chosen model's tier.
  * @param {string} role @param {string} effort one of the six effort levels @param {number} tier
- * @returns {{file: string, exact: boolean, note: string}}
+ * @returns {{file: string, level: string, exact: boolean, note: string}}
  */
 export function claudeAgentFile(role, effort, tier) {
   assertEnum('effort', effort, EFFORT);
@@ -81,5 +82,5 @@ export function claudeAgentFile(role, effort, tier) {
   let best = null;
   for (const [lvl, file] of Object.entries(map)) { const d = Math.abs(ORDER.indexOf(lvl) - want); if (best === null || d < best.d || (d === best.d && ORDER.indexOf(lvl) > ORDER.indexOf(best.lvl))) best = { lvl, file, d }; }
   const exact = best.d === 0;
-  return { file: best.file, exact, note: exact ? 'Exact match.' : `A ${role} file at ${effort} effort does not exist; ${best.file} (${best.lvl}) is the nearest.` };
+  return { file: best.file, level: best.lvl, exact, note: exact ? 'Exact match.' : `A ${role} file at ${effort} effort does not exist; ${best.file} (${best.lvl}) is the nearest.` };
 }

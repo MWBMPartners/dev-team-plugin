@@ -15,7 +15,7 @@ This is the **single source of truth**. You read it *first* every iteration and 
   "plan": [
     {"phase": "DISCOVER",  "mode": "featurefind+iterate-audit", "exit": "work queue seeded", "status": "done"},
     {"phase": "STABILIZE", "mode": "iterate",  "exit": "no High correctness/test gap",       "status": "in-progress"},
-    {"phase": "SECURE",    "mode": "security", "exit": "Phase-0 done; no unresolved Critical/High finding; fixes re-checked", "status": "pending"},
+    {"phase": "SECURE",    "mode": "security", "exit": "Phase-0 done; no unresolved Critical/High finding; every in-scope class tested and fixes re-checked", "status": "pending"},
     {"phase": "COMPLETE",  "mode": "orchestrator(feature)", "exit": "every High in-scope gap built-or-queued", "status": "pending"},
     {"phase": "POLISH",    "mode": "iterate",  "exit": "no High UX/perf item",                 "status": "pending"},
     {"phase": "VERIFY",    "mode": "review",   "exit": "clean complete review pass @ last_commit", "status": "pending"}
@@ -64,7 +64,7 @@ Values written before v1.5.0 — `queue.backlog`, `queue.feature_gaps`, `queue.f
 
 ### The `budget` block — a heuristic trend that can auto-tighten the build tier (never verification)
 
-`budget` is a spawn-count trend, not a bill: `spawns_by_tier` tallies how many `deep-architect`/`opus-builder`/`sonnet-scribe`/`quick-edits` subagents this run has spawned so far, and `cycles` tracks how many loop iterations contributed to that tally. The `sonnet-scribe` documentarian increments it during **RECORD** (step 7) each cycle, from the spawns that cycle actually made. It counts **spawns, not credits** — there is no billing API to reconcile against, so never read it as spend, only as a coarse trend.
+`budget` is a spawn-count trend, not a bill: `spawns_by_tier` tallies how many `deep-architect`/`opus-builder`/`sonnet-builder`/`sonnet-scribe`/`quick-edits` subagents this run has spawned so far, and `cycles` tracks how many loop iterations contributed to that tally. The `sonnet-scribe` documentarian increments it during **RECORD** (step 7) each cycle, from the spawns that cycle actually made. It counts **spawns, not credits** — there is no billing API to reconcile against, so never read it as spend, only as a coarse trend.
 
 `posture` mirrors the active `models=` cost posture (see `model-routing.md`, "Cost posture") and `spend_posture` (`nominal | heavy | tighten`) reflects whether frontier spend is running hot. When `autotighten` is `true` (the default; set `budget-autotighten=off` to disable), the RECORD step can act on that trend:
 

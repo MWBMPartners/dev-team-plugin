@@ -12,8 +12,8 @@ const seed = JSON.parse(readFileSync(join(pluginRoot(), 'engine/data/catalogue.s
 const cfg = (o = {}) => ({ order: 'local-first', orderDecidedBy: 'test', askedBefore: true, askFirst: DEFAULT_ASK_FIRST, pin: {}, ...o });
 const local = ollamaEntries(['qwen2.5-coder:32b', 'llama3.2:3b']);
 
-test('role floors: a reviewer is never below tier 3; high risk raises a builder', () => {
-  assert.equal(requiredTier('reviewer'), 3); assert.equal(requiredTier('builder'), 2); assert.equal(requiredTier('builder', 'HIGH'), 3); assert.equal(requiredTier('scout'), 1);
+test('role floors: a reviewer is never below tier 3; high risk does not raise a builder', () => {
+  assert.equal(requiredTier('reviewer'), 3); assert.equal(requiredTier('builder'), 2); assert.equal(requiredTier('builder', 'HIGH'), 2); assert.equal(requiredTier('scout'), 1);
 });
 test('local-first: a capable local model builds; the cloud is not used', () => {
   const r = route({ role: 'builder', providers: ['claude', 'ollama'] }, [...seed, ...local], cfg());
@@ -117,7 +117,7 @@ test('minTier raises the need, so an approved Fable can actually be reached', ()
   assert.throws(() => route({ role: 'architect', minTier: 9 }, seed, cfg()), BadRequest);
 });
 test('risk is read ignoring capitals and an unknown risk is refused; role names are checked exactly', () => {
-  assert.equal(route({ role: 'builder', providers: ['claude'], risk: 'high' }, seed, cfg()).decision.tier, 3);
+  assert.equal(route({ role: 'builder', providers: ['claude'], risk: 'high' }, seed, cfg()).decision.tier, 2);
   assert.throws(() => route({ role: 'builder', risk: 'severe' }, seed, cfg()), BadRequest);
   assert.throws(() => route({ role: 'toString' }, seed, cfg()), BadRequest);
 });
@@ -133,7 +133,7 @@ test('pin versions keep their exact text in every yaml style', () => {
 });
 test('complex must be true or false; a lookalike never lowers the strength needed', () => {
   for (const bad of ['true', 1, 'yes']) assert.throws(() => route({ role: 'builder', providers: ['claude'], complex: bad }, seed, cfg()), BadRequest);
-  assert.equal(route({ role: 'builder', providers: ['claude'], complex: true }, seed, cfg()).decision.tier, 3);
+  assert.equal(route({ role: 'builder', providers: ['claude'], complex: true }, seed, cfg()).decision.tier, 2);
 });
 
 // ---- Fixes after the third independent review ----

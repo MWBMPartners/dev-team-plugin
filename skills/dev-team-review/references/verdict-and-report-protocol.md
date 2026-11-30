@@ -18,6 +18,11 @@ The project's headline verdict is **not an average** — it's gated by the worst
 
 "Critical" = anything the goal/definition-of-done depends on, plus every security finding whose recorded status mislabels its real state (a silently-built `proposed`, an unrotated `ROTATE`, a `fixed-verified` that re-attacks successfully). State which rule fired and why.
 
+**Clean is not the same as the headline word.** A `PASS` or `PASS WITH GAPS` is clean only when no serious gap
+remains (`dev-team-orchestrator/references/ask-and-stop-rules.md`). A critical claim that is not VERIFIED, and
+any security or data-loss claim that is not VERIFIED, is always serious: it goes to the fix phase and is never
+filed away as a smaller finding.
+
 ## `.dev-team/VERIFICATION.md` structure
 
 ```markdown
