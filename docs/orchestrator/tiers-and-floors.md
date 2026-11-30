@@ -12,3 +12,6 @@ prefers it and it has been approved (the ask-first list), or when nothing below 
 Among the models that meet the minimum, the engine orders them by: tier-4 last; for a check, a different
 provider from the builder's; where work starts (local first or cloud first); closeness to the preferred tier;
 price band; then name, so the same inputs always give the same answer.
+
+Planning and review kinds of work have a minimum of tier 3 at every risk level; building kinds prefer tier 2 at
+most (`skills/dev-team-orchestrator/references/ask-and-stop-rules.md`, "Which model does what").

@@ -1,6 +1,6 @@
 # Task Brief Template
 
-Every worker agent gets a brief in this shape, passed as the Task prompt. Spawn each worker as the `opus-builder` agent (`subagent_type`), or the tier the workstream needs per `skills/dev-team-orchestrator/references/model-routing.md`. Fill every section — agents have no context beyond this brief and the repository files it names.
+Every worker agent gets a brief in this shape, passed as the Task prompt. Spawn a builder or scout as the `sonnet-builder` agent (`subagent_type`), naming the model on the call, or the tier the workstream needs per `skills/dev-team-orchestrator/references/model-routing.md`. Fill every section — agents have no context beyond this brief and the repository files it names.
 
 ```
 ## Role
@@ -8,8 +8,8 @@ You are a [senior backend engineer / frontend engineer / test engineer / reviewe
 on a team building: [one-line project goal].
 
 ## Model tier / endpoint agent
-[Which of the four to spawn — `opus-builder` (Build/Verify, the default) / `deep-architect`
-(Reasoning) / `sonnet-scribe` (Scribe) / `quick-edits` (Mechanical) — plus one line on why this
+[Which to spawn, and its model — `sonnet-builder` (Sonnet: build and gather, the default) / `deep-architect`
+(Opus: planning) / `opus-builder` (Opus: verification) / `sonnet-scribe` (Scribe) / `quick-edits` (Haiku: mechanical) — plus one line on why this
 workstream needs that tier. See `model-routing.md`. Verification roles never go below `opus-builder`.]
 
 ## Project context
@@ -83,7 +83,7 @@ unverified claim is worse than a flagged gap.
 
 ## Execution spec (invariant 2 — plan expensive, execute cheap)
 
-When a higher tier (`deep-architect` or `opus-builder`, or you as lead) has already done the expensive thinking for a workstream that a cheaper tier will execute (`sonnet-scribe` for bookkeeping, `quick-edits` for mechanical work), the brief has to carry that thinking, not just the task. The **Your task** and **Constraints** sections become a self-contained execution spec:
+When a higher tier (`deep-architect`, or you as a top-tier lead) has already done the expensive thinking for a workstream that a cheaper tier will execute (`sonnet-scribe` for bookkeeping, `quick-edits` for mechanical work), the brief has to carry that thinking, not just the task. The **Your task** and **Constraints** sections become a self-contained execution spec:
 
 - Exact signatures / shapes — function names, types, API contracts — not "add validation" but the precise fields and rules.
 - The exact files (and, where it helps, lines) to touch, and an existing example to pattern-match against.

@@ -1,6 +1,6 @@
 ---
 name: dev-team-featurefind
-description: Research similar/competitor products and find the features your implementation is MISSING, then score each gap by how important it is to add within the project's aim — producing a scored feature-gap ledger (.dev-team/FEATURES.md) for you and the dev-team conductor to act on. Run as a team lead delegating to a team of opus-builder subagents (Opus tier): scouts read your current feature set, market researchers map comparables with citations, a skeptic validates every claimed gap, and a documentarian writes the ledger. Use this skill whenever the user asks "what features am I missing", "what should I add", "how do I compare to competitor X", wants a "competitive analysis", "feature gap analysis", "feature ideas", to "benchmark against similar products", or mentions "featurefind". Also use it as the discovery front-end before a feature-building push. Sibling of dev-team-orchestrator/iterate/security. Do NOT use it to BUILD features (that goes through dev-team-orchestrator/autopilot and the Feature Spec Gate), for a general "improve my app" request (use dev-team-iterate), for a factual product question like "what does X support" (just answer it), for market research unrelated to a codebase, or for one-off questions.
+description: Research similar/competitor products and find the features your implementation is MISSING, then score each gap by how important it is to add within the project's aim — producing a scored feature-gap ledger (.dev-team/FEATURES.md) for you and the dev-team conductor to act on. Run as a team lead delegating to a tiered team of subagents (see model-routing): scouts read your current feature set, market researchers map comparables with citations, a skeptic validates every claimed gap, and a documentarian writes the ledger. Use this skill whenever the user asks "what features am I missing", "what should I add", "how do I compare to competitor X", wants a "competitive analysis", "feature gap analysis", "feature ideas", to "benchmark against similar products", or mentions "featurefind". Also use it as the discovery front-end before a feature-building push. Sibling of dev-team-orchestrator/iterate/security. Do NOT use it to BUILD features (that goes through dev-team-orchestrator/autopilot and the Feature Spec Gate), for a general "improve my app" request (use dev-team-iterate), for a factual product question like "what does X support" (just answer it), for market research unrelated to a codebase, or for one-off questions.
 ---
 
 # Dev Team Feature Find
@@ -17,13 +17,13 @@ A competitor has a hundred features. Most of them are **not** gaps in your produ
 
 ## Your team
 
-Same lead-delegates-to-`opus-builder` model as the orchestrator, with research-specific roles (model routing: `skills/dev-team-orchestrator/references/model-routing.md`):
+Same lead-delegates model as the orchestrator, with research-specific roles (model routing: `skills/dev-team-orchestrator/references/model-routing.md`):
 
-- **Scouts** — the `opus-builder` agent (Opus tier), read-only. Map the **current implementation's feature set**: what the app actually does today, surface by surface. If a prior `dev-team-iterate` run wrote a **Codebase Map** to `.dev-team/PROJECT.md`, don't blindly reuse it — first run `dev-team-iterate`'s Step-0 freshness check (`references/audit-and-backlog-protocol.md` Step 0) before trusting it (see the freshness rule under Phase 0).
-- **Market researchers** — the `opus-builder` agent (Opus tier), with web access (`WebSearch`/`WebFetch`). Each owns a slice — one comparable product, or one feature domain across several products — and returns its feature inventory **with a source citation per feature**. Reasoning alone hallucinates competitor features; citations are this skill's evidence-not-claims rule.
+- **Scouts** — the `sonnet-builder` agent (Sonnet, medium effort), read-only. Map the **current implementation's feature set**: what the app actually does today, surface by surface. If a prior `dev-team-iterate` run wrote a **Codebase Map** to `.dev-team/PROJECT.md`, don't blindly reuse it — first run `dev-team-iterate`'s Step-0 freshness check (`references/audit-and-backlog-protocol.md` Step 0) before trusting it (see the freshness rule under Phase 0).
+- **Market researchers** — the `sonnet-builder` agent (Sonnet, medium effort), with web access (`WebSearch`/`WebFetch`). Each owns a slice — one comparable product, or one feature domain across several products — and returns its feature inventory **with a source citation per feature**. Reasoning alone hallucinates competitor features; citations are this skill's evidence-not-claims rule.
 - **Synthesizer / scorer** — the `opus-builder` agent (Opus tier). Diffs competitor features against the current feature set, dedups, and scores each candidate gap with the rubric in `references/gap-scoring-rubric.md`.
 - **Validator (skeptic)** — the `opus-builder` agent (Opus tier). The false-positive gate. For each candidate gap it tries to **refute**: does the citation actually support "competitor has this"? Is the feature genuinely *absent* from our app (not just named differently)? Is it *in scope* for our aim? Defaults to dropping/down-scoping when unconfirmed. See `references/research-and-comparable-protocol.md`. This gate stays on the Opus/frontier tier — never routed cheaper (model-routing.md, invariant 1).
-- **Completeness critic** — the `opus-builder` agent (Opus tier), end of run. Asks "which obvious comparable or feature category did we never look at?" against the coverage list; gaps it finds become another research round.
+- **Completeness critic** — the `opus-builder` agent (Opus tier), end of run. Asks "which obvious comparable or feature category did we never look at?" against the coverage list; gaps it finds get one more research pass, once.
 - **Documentarian** — the `sonnet-scribe` agent (Sonnet tier). Owns **`.dev-team/FEATURES.md`**, the feature-gap ledger (external memory for this and future runs), and syncs the top in-scope gaps into `.dev-team/PROJECT.md`'s Proposed-Features ledger if it exists (found through the lookup order).
 
 ## The operating loop
@@ -36,7 +36,7 @@ PHASE 0: FRAME (scout current feature set + infer aim/category; reuse Codebase M
    → GAP ANALYSIS (diff competitor features vs current implementation → candidate missing features)
    → SCORE each candidate within the aim (importance · prevalence · scope-fit · differentiation · effort · risk)
    → VALIDATE (skeptic refutes: citation holds? actually absent? in scope?) → drop false / present / out-of-scope
-   → COMPLETENESS CRITIC (missed comparables / categories?) → another round if it finds gaps
+   → COMPLETENESS CRITIC (missed comparables / categories?) → one more pass if it finds gaps, then stop
    → WRITE the scored ledger to .dev-team/FEATURES.md → REPORT (top in-scope gaps, table-stakes vs differentiators, what's out of scope and why)
 ```
 
@@ -72,7 +72,7 @@ Take their edits, then run the rest autonomously to the ledger. (If invoked by t
 
 ### Research — discover comparables and enumerate features
 
-Follow `references/research-and-comparable-protocol.md`. In short: spawn market researchers as the `opus-builder` agent (Opus tier, web-enabled), each owning a slice — a single comparable product, or one feature domain across the set. Each returns a **feature inventory with a citation per claimed feature** (a docs page, a pricing/features page, a changelog — prefer the vendor's own product docs over third-party listicles). Parallelize across non-overlapping slices. Target ~4–6 comparables by default (`count` arg tunes it); breadth across the category beats exhaustive depth on one competitor.
+Follow `references/research-and-comparable-protocol.md`. In short: spawn market researchers as the `sonnet-builder` agent (Sonnet, web-enabled), each owning a slice — a single comparable product, or one feature domain across the set. Each returns a **feature inventory with a citation per claimed feature** (a docs page, a pricing/features page, a changelog — prefer the vendor's own product docs over third-party listicles). Parallelize across non-overlapping slices. Target ~4–6 comparables by default (`count` arg tunes it); breadth across the category beats exhaustive depth on one competitor.
 
 **Citation discipline is the evidence rule here.** "Competitor X has feature Y" with no source is an unconfirmed claim, not a finding — the validator will drop it. Marketing copy is weaker evidence than product docs; note which you have.
 
@@ -97,9 +97,9 @@ Before anything lands in the ledger as a real gap, the validator tries to **refu
 
 Unconfirmed → dropped or down-scoped. This is what keeps the ledger honest and short. (Mirrors the security skeptic and the iterate audit's conservative scoring.)
 
-### Completeness critic & loop-until-covered
+### Completeness critic (one extra pass)
 
-Before declaring the ledger done, run the completeness critic against the coverage list: which obvious comparable did we skip? Which feature category (onboarding, collaboration, integrations, admin, mobile, accessibility, pricing/packaging-driven features…) did no researcher touch? Anything it surfaces becomes another research round. Coverage is *shown* by the comparable + category list, not assumed.
+Before declaring the ledger done, run the completeness critic against the coverage list: which obvious comparable did we skip? Which feature category (onboarding, collaboration, integrations, admin, mobile, accessibility, pricing/packaging-driven features…) did no researcher touch? What it surfaces gets **one** more research pass; anything still missing after that is listed as a gap in coverage (`dev-team-orchestrator/references/ask-and-stop-rules.md`). Coverage is *shown* by the comparable + category list, not assumed.
 
 ### Output — the ledger & report
 

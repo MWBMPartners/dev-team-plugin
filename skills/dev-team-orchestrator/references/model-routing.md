@@ -15,10 +15,16 @@ one edit per model release instead of six that rot together.
 
 | Tier | Endpoint agent (spawn via `subagent_type`) | Model alias | Use for |
 |---|---|---|---|
-| Reasoning | `deep-architect` | `opus` | Architecture, subtle multi-file bugs, algorithm design, concurrency/data-model trade-offs, big cross-cutting refactors, debate advocates. The genuinely hard stuff. |
-| Build/Verify | `opus-builder` | `opus` | Building features, scouting, and ALL verification (checker, red-team, validator, reviewer). The default worker. |
+| Reasoning (plan) | `deep-architect` | `opus` | All analysis, planning and design: subtle multi-file bugs, algorithm design, concurrency/data-model trade-offs, big cross-cutting refactors, debate advocates. The genuinely hard stuff. |
+| Verify | `opus-builder` | `opus` | ALL verification (checker, red-team, validator, reviewer), and audit or scoring analysis. Builds only under `models=max`. |
+| Build / Gather | `sonnet-builder` | `sonnet` | The default for building and for scouting and research. |
 | Scribe | `sonnet-scribe` | `sonnet` | Documentarian: `.dev-team/PROJECT.md` / `.dev-team/HANDOFF.md` / `.dev-team/FEATURES.md` / `.dev-team/SECURITY.md` / `.dev-team/VERIFICATION.md` upkeep, ledgers, run records. |
 | Mechanical | `quick-edits` | `haiku` | Renames, formatting, import sorting, docstrings, boilerplate, trivial config. |
+
+Effort: planning and review run at **high**; gathering, building and record keeping at **medium**. Each agent
+file says so. The whole rule, including what a lead on a lower model must do, is in `ask-and-stop-rules.md`,
+"Which model does what". **Name the model on every agent call** (pass the Task tool's model setting as well as
+the agent name).
 
 ## Role-named agents (added 17 November 2026)
 
@@ -29,13 +35,13 @@ release and are removed in 2.1.0.
 
 | Role file | Effort | Default model | Read-only (by instruction) | Replaces |
 |---|---|---|---|---|
-| `scout` | low | haiku | yes | scouting (finding information) |
-| `scribe` | low | sonnet | no | `sonnet-scribe` |
+| `scout` | medium | haiku | yes | scouting (finding information) |
+| `scribe` | medium | sonnet | no | `sonnet-scribe` |
 | `engineer` | medium | sonnet | no | `sonnet-builder`, and `quick-edits` for mechanical edits |
-| `engineer-high` | high | sonnet | no | (harder building) |
-| `architect-high` / `architect` / `architect-max` | high / xhigh / max | opus | no | `deep-architect`, and `opus-builder` for strong building |
+| `engineer-high` | high | sonnet | no | (needs approval: above the building effort) |
+| `architect-high` / `architect` / `architect-max` | high / xhigh / max | opus | no | `deep-architect` (`architect-high` is the normal one; the other two need approval) |
 | `principal-xhigh` / `principal` | xhigh / max | fable | no | Fable use; **needs the owner's approval** (ask-first list) |
-| `reviewer` / `reviewer-xhigh` | high / xhigh | opus | yes | `opus-builder` as a verifier |
+| `reviewer` / `reviewer-xhigh` | high / xhigh (needs approval) | opus | yes | `opus-builder` as a verifier |
 
 "Read-only" means the file gives the agent no edit tools and tells it to change nothing. It keeps Bash so it can run searches and tests, and Bash could in principle write a file, so this is a rule it is given, not a lock; a hard lock needs the host tool's own permission settings.
 
@@ -48,7 +54,8 @@ at its normal effort.
 
 ## Orchestrator tier (the lead)
 Model routing above binds SUBAGENTS. The lead/orchestrator is the *session* model, which the
-plugin cannot set. For maximum taste, run the session on Opus (or Fable, if you accept the cost): `/model opus` before
+plugin cannot set. A session below the top tier hands planning to a top-tier agent (`ask-and-stop-rules.md`).
+For maximum taste, run the session on Opus (or Fable, if you accept the cost): `/model opus` before
 you start, or pin it in settings with `{"model":"opus"}`. See `orchestration-profiles.md` for
 the optional taste-first profile (top-taste orchestrator + cheap grunt work + optional
 GPT-5.5/Codex offload).
@@ -61,7 +68,8 @@ GPT-5.5 via Codex is an OPTIONAL external bulk-executor tier for non-user-facing
 |---|---|---|---|
 | Reasoning | Opus 4.8 | `opus` | `claude-opus-4-8` |
 | Optional top tier (ask first) | Fable 5 | `fable` | `claude-fable-5` |
-| Build/Verify | Opus 4.8 | `opus` | `claude-opus-4-8` |
+| Verify | Opus 4.8 | `opus` | `claude-opus-4-8` |
+| Build / Gather | Sonnet 5 | `sonnet` | `claude-sonnet-5` |
 | Scribe | Sonnet 5 | `sonnet` | `claude-sonnet-5` |
 | Mechanical | Haiku 4.5 | `haiku` | `claude-haiku-4-5-20251001` |
 
@@ -93,32 +101,29 @@ build with Sonnet/Haiku" is realized in the suite.
 A run-level knob biasing the whole table above: set `models=economy|balanced|max` on any skill
 that takes arguments, or use plain language ("keep costs down" → `economy`); default is `balanced`.
 
-| Work | balanced (default) | economy | max |
+| Work | balanced (default) | economy | max (the user's own choice) |
 |---|---|---|---|
-| Build / scout | `opus-builder` (Opus) | `sonnet-builder` (Sonnet) | `opus-builder` (Opus) |
-| Hard reasoning / debate | `deep-architect` (Opus) | `opus-builder` (Opus) | `deep-architect` (Opus), used liberally |
+| Gather / scout | `sonnet-builder` (Sonnet) | `quick-edits` (Haiku) when simple, else `sonnet-builder` | `sonnet-builder` (Sonnet) |
+| Build | `sonnet-builder` (Sonnet) | `quick-edits` (Haiku) when simple, else `sonnet-builder` | `opus-builder` (Opus) |
+| Analysis / planning / debate | `deep-architect` (Opus) | `deep-architect` (Opus) | `deep-architect` (Opus) |
 | Verification (checker/red-team/validator/reviewer) | `opus-builder` (Opus) | `opus-builder` (Opus) | `opus-builder` (Opus) |
 | Documentation / state | `sonnet-scribe` (Sonnet) | `sonnet-scribe` (Sonnet) | `sonnet-scribe` (Sonnet) |
 | Mechanical | `quick-edits` (Haiku) | `quick-edits` (Haiku) | `quick-edits` (Haiku) |
 
-**Invariant 1 holds in every posture: verification never drops below Opus, even in `economy`** —
-that, plus the escalation rule below (capability failure escalates Haiku → Sonnet → Opus, and then Fable only with approval — see "Models that need approval first"),
-is the safety net for an economy build-tier misroute. Honest tradeoff: `economy` trades some
-first-pass build quality for cost; the frontier checker plus escalation keep it safe. `max` never
-economizes and never auto-tightens (see `loop-runtime.md`).
-
-`sonnet-builder` (alias `sonnet`) is the economy build endpoint — it shares the Sonnet model with
-`sonnet-scribe` but is build-framed, not scribe-framed.
+**Planning and verification stay on Opus in every posture, `economy` included** (Invariant 1). `economy` saves
+by using Haiku for simple gathering and building. `max` is never a default and repository content cannot
+select it; it never auto-tightens (see `loop-runtime.md`).
 
 ## Escalation — the dynamic part
 Start a mechanical-looking workstream on `quick-edits` (Haiku); on a genuine CAPABILITY
-failure (not a brief-quality failure), escalate one tier: Haiku → Sonnet → Opus, and then — only with the user's approval — Fable. This reuses
-the orchestrator's two-strike rule: strike one may be a bad brief (re-brief, same tier); a
-second failure that looks capability-bound escalates the tier. Never escalate verification
-below Opus.
+failure (not a brief-quality failure), move it to `sonnet-builder`. If Sonnet cannot do it either, the plan
+is the problem: go back to planning (`deep-architect`) and break the step down. Building moves to Opus only
+under `models=max` or with the user's yes, and to Fable only with the user's approval. This reuses the
+orchestrator's two-strike rule: strike one may be a bad brief (re-brief, same tier). Never escalate
+verification below Opus.
 
 **Judge the output, not the price tag.** These tiers are defaults, not limits. If a cheaper
-tier's output doesn't meet the bar, redo it on a smarter tier without asking — escalating
+tier's output doesn't meet the bar, redo it with a better brief or plan (within the tiers above) — that
 costs less than shipping mediocre work. Cost is only a tie-breaker: when axes conflict for
 anything that ships, intelligence > taste > cost.
 
@@ -188,5 +193,5 @@ worker. Details: `docs/orchestrator/engine-commands.md`.
 ## Session-model caveat
 An agent left on `model: inherit` (or the lead itself) follows the user's `/model` session
 choice, which sits ABOVE the plugin. If the session runs on a cheap model, un-pinned work
-collapses to it. That's why the four endpoint agents pin their model explicitly — so tiering
-holds regardless of the session model.
+collapses to it. That's why every agent file pins its model explicitly — so tiering
+holds regardless of the session model — and why a lead below the top tier delegates planning.

@@ -69,7 +69,7 @@ check is visible; a gamed test is a silent, permanent hole.
    `rustfmt`, `eslint --fix`, `ruff --fix`, the import-sorter, the codegen/lockfile regenerate
    command. This step is pure-mechanical: delegate it to `quick-edits` (Haiku tier) when the
    whole fix is "run this one command and commit its output." Anything that needs a judgment
-   call — even inside a nominally SAFE-AUTO class — escalates to `opus-builder`.
+   call — even inside a nominally SAFE-AUTO class — goes to `sonnet-builder`.
 4. **The checker verifies.** `opus-builder` re-runs the exact failing check (the same command
    CI runs, not a proxy for it) and pastes the passing output. This is the evidence that gates
    the next step — no evidence, no push.
@@ -89,13 +89,17 @@ check is visible; a gamed test is a silent, permanent hole.
 3. **On confirmation** (direct user go-ahead, or the gate already granted by whatever is
    running this skill — e.g. an embedding conductor that owns its own approval policy): run a
    scoped remediation cycle — an orchestrator-style brief (`task-brief-template.md`) targeted
-   at exactly the diagnosed defect, built by `opus-builder`.
+   at exactly the diagnosed defect, built by `sonnet-builder`.
 4. **The checker verifies** exactly as in Rule 2 step 4 — re-run the real failing check, paste
    the passing output.
 5. **Commit and push** — see "Commit & push discipline" below.
 6. **If not confirmed**, leave the PR's code untouched and make sure the diagnosis + proposal is
    clearly surfaced in the run summary — a REAL failure that isn't confirmed is not a failure to
    hide, it's a decision waiting on the human.
+
+**Three attempts at most.** For Rules 2 and 3, if the same check still fails after the third fix attempt on a
+PR, stop: say why it is not converging, propose a smaller or simpler fix, and ask (unattended: BLOCKED). A
+later pass does not start the count again. See `dev-team-orchestrator/references/ask-and-stop-rules.md`.
 
 ## Rule 4 — FLAKY: rerun, don't fix
 

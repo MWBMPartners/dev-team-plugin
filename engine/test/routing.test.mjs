@@ -317,9 +317,9 @@ test('every review type is at least tier 3 at normal risk or above (the checking
   for (const t of TASK_TYPES.filter((x) => /REVIEW|AUDIT/.test(x))) for (const r of ['NORMAL', 'HIGH', 'CRITICAL']) assert.ok(route({ role: 'reviewer', taskTypes: [t], risk: r, providers: ['claude'], approved: [] }, seed, cfg()).decision.tier >= 3, `${t} ${r}`);
 });
 test('effort: the lower level at low risk, the upper at high; MAXIMUM only when critical; nearest level the tool offers', () => {
-  assert.equal(wantedEffort(['MECHANICAL_IMPLEMENTATION'], 'LOW'), 'LOW'); assert.equal(wantedEffort(['MECHANICAL_IMPLEMENTATION'], 'HIGH'), 'MEDIUM');
+  assert.equal(wantedEffort(['TEST_EXECUTION'], 'LOW'), 'MINIMAL'); assert.equal(wantedEffort(['TEST_EXECUTION'], 'HIGH'), 'LOW');
   assert.equal(wantedEffort(['DEEP_PLANNING'], 'LOW', { escalate: true }), 'VERY_HIGH');
-  assert.equal(wantedEffort(['DEEP_PLANNING'], 'CRITICAL', { escalate: true }), 'MAXIMUM');
+  assert.equal(wantedEffort(['DEEP_PLANNING'], 'CRITICAL', { escalate: true }), 'VERY_HIGH'); // one step above high, never straight to maximum
   assert.equal(applyEffort('HIGH', ['low', 'medium', 'high']).exact, true);
   assert.equal(applyEffort('MAXIMUM', ['low', 'high']).level, 'high'); assert.equal(applyEffort('LOW', 'UNKNOWN').level, null);
 });
@@ -424,7 +424,7 @@ test('route names the agent file for Claude workers and leaves it out for other 
 test('agent files: each has name, description, model, effort and tools; old names are deprecated aliases; effort and models are as in the plan', () => {
   const dir = join(pluginRoot(), 'agents');
   const fm = (n) => Object.fromEntries(readFileSync(join(dir, `${n}.md`), 'utf8').split('---')[1].trim().split('\n').map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));
-  const plan = { scout: ['low', 'haiku'], scribe: ['low', 'sonnet'], engineer: ['medium', 'sonnet'], 'engineer-high': ['high', 'sonnet'], architect: ['xhigh', 'opus'], 'architect-high': ['high', 'opus'], 'architect-max': ['max', 'opus'], principal: ['max', 'fable'], 'principal-xhigh': ['xhigh', 'fable'], reviewer: ['high', 'opus'], 'reviewer-xhigh': ['xhigh', 'opus'] };
+  const plan = { scout: ['medium', 'haiku'], scribe: ['medium', 'sonnet'], engineer: ['medium', 'sonnet'], 'engineer-high': ['high', 'sonnet'], architect: ['xhigh', 'opus'], 'architect-high': ['high', 'opus'], 'architect-max': ['max', 'opus'], principal: ['max', 'fable'], 'principal-xhigh': ['xhigh', 'fable'], reviewer: ['high', 'opus'], 'reviewer-xhigh': ['xhigh', 'opus'] };
   for (const [n, [eff, model]] of Object.entries(plan)) { const f = fm(n); assert.equal(f.name, n); assert.equal(f.effort, eff); assert.equal(f.model, model); assert.ok(f.description && f.tools); }
   for (const n of ['opus-builder', 'sonnet-builder', 'sonnet-scribe', 'quick-edits', 'deep-architect']) assert.match(fm(n).description.replace(/^"/, ''), /^Deprecated alias for .+; removed in 2\.1\.0\./);
   for (const n of ['reviewer', 'reviewer-xhigh', 'scout']) assert.ok(!/Edit|Write/.test(fm(n).tools), `${n} must be read-only`);

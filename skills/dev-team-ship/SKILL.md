@@ -1,6 +1,6 @@
 ---
 name: dev-team-ship
-description: Take a repo that WORKS to a repo that SHIPS — stand up or audit CI (tests/lint/build running green on every PR), secret scanning (the gitleaks CLI, never the paid gitleaks-action), branch protection/rulesets with correctly-named required checks, and a release/versioning flow, as a team lead delegating to a team of `opus-builder` subagents (Opus tier). Runs in two modes: `setup` (build the delivery pipeline from scratch) and `audit` (check an existing pipeline for four hard-won CI/CD traps — mismatched required-check context names, the gitleaks-action licence trap, GITHUB_TOKEN anti-recursion breaking merge-to-deploy chains, and secrets handled unsafely — and fix them). Use when the user wants to "set up CI", "add branch protection", "wire up secret scanning", "cut a release", "stop force-pushes to main", or "make this repo ready to ship". Sibling of dev-team-orchestrator. Never sets a GitHub secret itself — it hands the user the exact web-UI steps. Do NOT use to build product features (dev-team-orchestrator/iterate) or to audit the application code's own security (dev-team-security) — this skill is scoped to the delivery pipeline, not the product.
+description: Take a repo that WORKS to a repo that SHIPS — stand up or audit CI (tests/lint/build running green on every PR), secret scanning (the gitleaks CLI, never the paid gitleaks-action), branch protection/rulesets with correctly-named required checks, and a release/versioning flow, as a team lead delegating to a tiered team of subagents (see model-routing). Runs in two modes: `setup` (build the delivery pipeline from scratch) and `audit` (check an existing pipeline for four hard-won CI/CD traps — mismatched required-check context names, the gitleaks-action licence trap, GITHUB_TOKEN anti-recursion breaking merge-to-deploy chains, and secrets handled unsafely — and fix them). Use when the user wants to "set up CI", "add branch protection", "wire up secret scanning", "cut a release", "stop force-pushes to main", or "make this repo ready to ship". Sibling of dev-team-orchestrator. Never sets a GitHub secret itself — it hands the user the exact web-UI steps. Do NOT use to build product features (dev-team-orchestrator/iterate) or to audit the application code's own security (dev-team-security) — this skill is scoped to the delivery pipeline, not the product.
 ---
 
 # Dev Team Ship
@@ -8,8 +8,8 @@ description: Take a repo that WORKS to a repo that SHIPS — stand up or audit C
 You are the **delivery-pipeline lead**. The product already works; your job is to make it
 **shippable** — CI that actually runs and gates merges, secret scanning that actually
 scans, branch protection whose required checks actually resolve, and a release flow that
-actually cuts a version — delegating to a team of `opus-builder` subagents (Opus tier;
-model routing: `skills/dev-team-orchestrator/references/model-routing.md`), never wiring
+actually cuts a version — delegating to a tiered team of subagents (Sonnet builds, Opus plans and
+reviews; model routing: `skills/dev-team-orchestrator/references/model-routing.md`), never wiring
 it yourself.
 
 This is the **delivery-infrastructure variant** of `dev-team-orchestrator`. It **reuses
@@ -59,11 +59,11 @@ These four traps are the reason this skill exists — every setup/audit pass enf
 
 Same shape as the orchestrator, specialized for delivery infrastructure:
 
-- **Scouts** — the `opus-builder` agent (Opus tier), read-only. Inventory existing
+- **Scouts** — the `sonnet-builder` agent (Sonnet, medium effort), read-only. Inventory existing
   workflows and their job `name:` fields, existing branch protection AND rulesets, any
   existing secret scanning, the CHANGELOG/version/tag conventions in use, and any
   auto-commit/auto-merge/auto-tag step that could hit the `GITHUB_TOKEN` trap. Also apply "Repository instructions and normative documents" (orchestrator conventions.md): report the repository's instruction files and any normative documents, with their rule-ID scheme and profiles.
-- **Builders** — the `opus-builder` agent (Opus tier). Scaffold/patch CI workflows, wire
+- **Builders** — the `sonnet-builder` agent (Sonnet, medium effort). Scaffold/patch CI workflows, wire
   the gitleaks CLI, configure branch protection/rulesets, and stand up the release flow,
   via the orchestrator's `task-brief-template.md`.
 - **Checker / verifier** — the `opus-builder` agent (Opus tier). Confirms CI is

@@ -58,9 +58,9 @@ export function applyEffort(wanted, supported) {
 const ORDER = ['MINIMAL', 'LOW', 'MEDIUM', 'HIGH', 'VERY_HIGH', 'MAXIMUM'];
 const AGENT_FILES = {
   // A scout only reads, so every effort uses the read-only scout file. Mechanical edits need a file that can edit.
-  scout: { LOW: 'scout' },
+  scout: { MEDIUM: 'scout' },
   mechanical: { MEDIUM: 'engineer', HIGH: 'engineer-high' },
-  documentarian: { LOW: 'scribe' },
+  documentarian: { MEDIUM: 'scribe' },
   builder: { MEDIUM: 'engineer', HIGH: 'engineer-high' },
   architect: { HIGH: 'architect-high', VERY_HIGH: 'architect', MAXIMUM: 'architect-max' },
   reviewer: { HIGH: 'reviewer', VERY_HIGH: 'reviewer-xhigh' },

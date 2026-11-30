@@ -2,10 +2,15 @@
 
 The cross-cutting contracts every skill in the dev-team suite shares. The orchestrator is the hub and every sibling reads `dev-team-orchestrator/SKILL.md` first, so this file is the **one canonical home for the shared facts** — artifact ownership, where the plugin writes and how it recognises its own files, ID prefixes, the branch model, the agent/model assignment, the gates, and the flattening rule. When any of these change, change them *here*, then update the dependents. Treat a contradiction between this file and a sibling as a bug in the sibling.
 
+## Models, asking well, and knowing when to stop
+
+Planning and review on the top tier, gathering and building on the fast tier, the model named on every agent call.
+One complete, numbered set of questions, asked after thinking; a review is clean when no serious problem remains; re-check only the fixes; smaller findings become tracker issues; three rounds, then change approach and ask. The whole rule, which every skill and agent follows, is in `ask-and-stop-rules.md`. Read it before your first question or review.
+
 ## Roles & models
 
-- The canonical roster and routing table lives in `skills/dev-team-orchestrator/references/model-routing.md` — the ONLY file allowed to name a dated model id. Builders / scouts / checker / red-team / validator / verifier run on the Build/Verify tier (the `opus-builder` agent); the documentarian runs on the Scribe tier (the `sonnet-scribe` agent) — recording state doesn't need a frontier model. See that file for the full tier → endpoint agent → model mapping and the two routing invariants.
-- `sonnet-builder` is the economy build endpoint; cost postures (`models=economy|balanced|max`) are defined in `model-routing.md`.
+- The canonical roster and routing table lives in `skills/dev-team-orchestrator/references/model-routing.md` — the ONLY file allowed to name a dated model id. Builders and scouts run on the fast tier (the `sonnet-builder` agent); analysis and planning on `deep-architect`, and checker / red-team / validator / verifier on `opus-builder` (both Opus); the documentarian runs on the Scribe tier (the `sonnet-scribe` agent) — recording state doesn't need a frontier model. See that file for the full tier → endpoint agent → model mapping and the two routing invariants.
+- Name the model on every agent call, and check the session's own model before planning (`ask-and-stop-rules.md`, "Which model does what"). Cost postures (`models=economy|balanced|max`) are defined in `model-routing.md`.
 - The lead (you) never writes production code; you delegate via the Task tool. Exceptions are narrow: trivial integration glue (wiring/imports/config — never new logic) and a one-line fix surfaced in the checker's NEEDS-LEAD-REVIEW list.
 
 ## The flattening rule

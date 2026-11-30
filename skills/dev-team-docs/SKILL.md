@@ -44,7 +44,7 @@ TODO/roadmap item as if it already ships. When in doubt, verify harder or say le
 
 Model routing: `skills/dev-team-orchestrator/references/model-routing.md`.
 
-- **Scouts** — the `opus-builder` agent (Opus tier), read-only. Map the doc surface in scope:
+- **Scouts** — the `sonnet-builder` agent (Sonnet, medium effort), read-only. Map the doc surface in scope:
   what documentation already exists (and where), the real code/API/config it should describe,
   and the project's **existing doc style** (heading conventions, docstring format, tone,
   README anatomy already in use) so new docs match rather than clash. This is the "expensive
@@ -198,8 +198,8 @@ Optional run arguments (defaults in brackets):
   built-in default [off]. Plain language ("just show me the plan", "dry run first") also sets
   it. See `dev-team-orchestrator/references/conventions.md` ("Dry-run / plan-preview"). (Not
   meaningful for `mode=audit`, which is already read-only.)
-- `models=economy|balanced|max` — cost posture for the **scout** tier (`opus-builder` vs.
-  `sonnet-builder`, per model-routing.md's cost-posture table); drafting stays on
+- `models=economy|balanced|max` — cost posture for the **scout** tier (`sonnet-builder`, or
+  Haiku when simple under `economy`; per model-routing.md's cost-posture table); drafting stays on
   `sonnet-scribe` and verification stays on `opus-builder` regardless of posture — invariant 1
   holds here exactly as everywhere else in the suite. [balanced]
 - `issues=off|sync|auto` — reflect `audit` mode's drift findings (or, in `generate`/`maintain`, any

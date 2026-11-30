@@ -18,7 +18,7 @@ How to build the set:
 
 ## Step 2 — Enumerate features (one researcher per slice)
 
-Slice the work so researchers don't overlap: **one comparable each**, or for a large set, **one feature domain across all comparables** (e.g. "onboarding & auth across all six"). Spawn them in parallel as the `opus-builder` agent (Opus tier, web-enabled), each with the brief below.
+Slice the work so researchers don't overlap: **one comparable each**, or for a large set, **one feature domain across all comparables** (e.g. "onboarding & auth across all six"). Spawn them in parallel as the `sonnet-builder` agent (Sonnet, web-enabled), each with the brief below.
 
 Pull features from the **strongest sources first**: the vendor's own product/docs/features pages and changelogs/release notes (authoritative), then pricing pages (reveal gated/tiered features), then third-party reviews (weaker — corroborate before trusting). For each feature, capture:
 
@@ -103,4 +103,4 @@ Real-but-weakly-evidenced features (only third-party sources) are kept but tagge
 - **Coverage is bounded by what's public.** Closed/enterprise products expose little; absence of evidence isn't evidence of absence. Say what you couldn't see.
 - **No scraping behind logins or paywalls**, and don't fabricate access — if a source isn't reachable, mark the feature low-confidence rather than inventing detail.
 
-The completeness critic (end of run) checks the comparable set and domain checklist for obvious omissions; whatever it finds is another research round before the ledger is declared done.
+The completeness critic (end of run) checks the comparable set and domain checklist for obvious omissions; whatever it finds gets one more research pass; anything still missing after that is listed as not covered, and the ledger is done.

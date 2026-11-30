@@ -1,6 +1,6 @@
 ---
 name: architect-max
-description: "Architect, maximum effort. Only for critical work: the hardest design and root-cause problems, used sparingly because it costs the most thinking. The engine picks the model at spawn time."
+description: "Use only with the user's approval for the task: it is above the normal model or effort. Architect, maximum effort. Only for critical work: the hardest design and root-cause problems, used sparingly because it costs the most thinking. The engine picks the model at spawn time."
 model: opus
 effort: max
 tools: Read, Edit, Bash, Grep, Glob
