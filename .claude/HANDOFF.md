@@ -33,7 +33,7 @@ session). Fresh Claude reviewers stood in, so all of it is "not fully reviewed".
 
 | # | Task | Issue | Needs the owner's machine? |
 | --- | --- | --- | --- |
-| 1 | Codex review of `git diff 87c0f70..HEAD`, fix every finding, repeat until clean | [#50](https://github.com/MWBMPartners/dev-team-plugin/issues/50) | Yes (Codex) |
+| 1 | Codex review of `git diff 87c0f70..HEAD`, fix every finding, repeat until clean. **Still blocked 28 Nov:** the Codex tool installs (`npm i @openai/codex`) but needs an OpenAI key, which the owner declined to give | [#50](https://github.com/MWBMPartners/dev-team-plugin/issues/50) | Yes (Codex) |
 | 2 | Hand tests HT-0 to HT-4 in a real Claude Code session | [#51](https://github.com/MWBMPartners/dev-team-plugin/issues/51) | Yes |
 | 3 | Editor hand tests: VS Code/Cursor, Visual Studio, Xcode, JetBrains | [#52](https://github.com/MWBMPartners/dev-team-plugin/issues/52) | Yes |
 | 4 | Wire the engine into skills and commands (route, explain, ask-first, push check, learning) | [#53](https://github.com/MWBMPartners/dev-team-plugin/issues/53) | No |
@@ -42,7 +42,7 @@ session). Fresh Claude reviewers stood in, so all of it is "not fully reviewed".
 | 7 | Increment 12 rest: docs topics, README section, CHANGELOG, 2.0.0 decision. Also increment 11 rest (`init --rules`, narrow `HANDOFF.md` opt-in) | [#56](https://github.com/MWBMPartners/dev-team-plugin/issues/56) | No (the version call is the owner's) |
 | 8 | Reword old agent names in skills (DEP-K); remove aliases in 2.1.0 | [#57](https://github.com/MWBMPartners/dev-team-plugin/issues/57) | No |
 | 9 | Check the unverified facts (quota wording, tool outputs, prices, other providers) | [#58](https://github.com/MWBMPartners/dev-team-plugin/issues/58) | Yes |
-| 10 | Signed catalogue service and real public key (other repository) | [#59](https://github.com/MWBMPartners/dev-team-plugin/issues/59) | No |
+| 10 | Signed catalogue service. **Service built 28 Nov** on branch `claude/catalogue-service` of MWBM-intAppsAPI (public, signed, rate-limited `GET /v1/catalogue`; no PR there). **Left for the owner:** run `catalogue:keygen` on the server, put the seed in its `.env`, replace `engine/data/catalogue-public-key.pem` here with the printed public key and release, fill the model hints | [#59](https://github.com/MWBMPartners/dev-team-plugin/issues/59) | Yes (server) |
 | 11 | Owner-side: device-wide rules file (Q5), housekeeping comments, close #41 and #47 only after a clean Codex review | #41, #47 | Yes |
 | 12 | Older open issues still to track: #37 (actionlint CI, from a bot), #42, #44, #48 (built on the branch, not merged), #43 (last step: the pinned `//` example), #45 | — | No |
 
