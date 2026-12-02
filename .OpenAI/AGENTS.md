@@ -47,8 +47,9 @@ down there with how to redo it by hand, because a new session will not have it.
 - **Deep analysis and deep planning:** Opus agents, **one after another, not side by side** (each one
   builds on, or checks, the one before). Opus is used rather than Fable because, at the time of
   writing, the newest Opus is cheaper and at least as good.
-- **Building:** Sonnet or Haiku, whichever suits the job. Opus only when the change is complex and
-  genuinely needs judgement.
+- **Building:** Sonnet or Haiku at medium effort, even when the change is complex: the Opus plan
+  breaks it into steps. A session below the top tier hands planning to an Opus agent at high effort.
+  Name the model on every agent started.
 - The aim is to use credits efficiently while still getting it right first time ("GIRFT").
 
 ## 4. Use the plugin itself to help
@@ -60,8 +61,10 @@ for checking.
 ## 5. A different system checks the work
 
 Work built with Claude Code is reviewed with Codex, and work built with Codex is reviewed with Claude
-Code. Every problem the review finds is fixed (automatically, without waiting to be asked), then the
-work is reviewed again — and so on until a round comes back with **nothing**. If the usual reviewer
+Code. Every serious problem (data loss, security, wrong behaviour a user would meet, a broken build)
+is fixed (without waiting to be asked), and only the fixes are re-checked. A round is clean when no
+serious problem remains; smaller findings become tracker issues. After three rounds, change approach
+and ask. If the usual reviewer
 cannot run, say so plainly in the report and the commit message, use the most independent reviewer
 available (a different model, or a fresh agent that did not build the thing), and treat the change as
 **not fully reviewed** until the usual reviewer has looked at it.

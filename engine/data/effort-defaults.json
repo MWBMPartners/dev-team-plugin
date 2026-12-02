@@ -1,6 +1,6 @@
 {
   "dev-team": "ledger=effort-defaults schema=1.0",
-  "description": "How hard a model should think, by kind of task. Each entry has a level for LOW or NORMAL risk and one for HIGH or CRITICAL. Levels: MINIMAL, LOW, MEDIUM, HIGH, VERY_HIGH, MAXIMUM. MAXIMUM is used only at CRITICAL risk.",
+  "description": "How hard a model should think, by kind of task: HIGH for planning and review, MEDIUM for gathering and building; anything higher is only an explicit, approved escalation. Each entry has a level for LOW or NORMAL risk and one for HIGH or CRITICAL. Levels: MINIMAL, LOW, MEDIUM, HIGH, VERY_HIGH, MAXIMUM. MAXIMUM is used only at CRITICAL risk.",
   "levels": [
     "MINIMAL",
     "LOW",
@@ -11,31 +11,31 @@
   ],
   "defaults": {
     "REPOSITORY_DISCOVERY": [
-      "LOW",
-      "LOW"
+      "MEDIUM",
+      "MEDIUM"
     ],
     "REQUIREMENTS_ANALYSIS": [
-      "MEDIUM",
-      "MEDIUM"
+      "HIGH",
+      "HIGH"
     ],
     "NORMAL_ANALYSIS": [
-      "MEDIUM",
-      "MEDIUM"
+      "HIGH",
+      "HIGH"
     ],
     "DEEP_ANALYSIS": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "ARCHITECTURE": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "DEEP_PLANNING": [
-      "VERY_HIGH",
-      "VERY_HIGH"
+      "HIGH",
+      "HIGH"
     ],
     "MECHANICAL_IMPLEMENTATION": [
-      "LOW",
+      "MEDIUM",
       "MEDIUM"
     ],
     "ROUTINE_IMPLEMENTATION": [
@@ -43,16 +43,16 @@
       "MEDIUM"
     ],
     "COMPLEX_IMPLEMENTATION": [
-      "HIGH",
-      "HIGH"
+      "MEDIUM",
+      "MEDIUM"
     ],
     "REFACTOR": [
       "MEDIUM",
-      "HIGH"
+      "MEDIUM"
     ],
     "MIGRATION": [
-      "HIGH",
-      "VERY_HIGH"
+      "MEDIUM",
+      "MEDIUM"
     ],
     "TEST_AUTHORING": [
       "MEDIUM",
@@ -72,58 +72,58 @@
     ],
     "ROUTINE_DEBUGGING": [
       "MEDIUM",
-      "HIGH"
+      "MEDIUM"
     ],
     "COMPLEX_DEBUGGING": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "ROOT_CAUSE_ANALYSIS": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "CODE_REVIEW": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "SECURITY_REVIEW": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "ARCHITECTURE_REVIEW": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "CONCURRENCY_REVIEW": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "FINAL_AUDIT": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "DATABASE_REVIEW": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "API_COMPATIBILITY_REVIEW": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "RELEASE_REVIEW": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "ACCESSIBILITY_REVIEW": [
       "HIGH",
-      "VERY_HIGH"
+      "HIGH"
     ],
     "DOCUMENTATION": [
-      "LOW",
+      "MEDIUM",
       "MEDIUM"
     ],
     "HOUSEKEEPING": [
-      "LOW",
+      "MEDIUM",
       "MEDIUM"
     ],
     "CI_CD": [
@@ -132,7 +132,7 @@
     ],
     "RELEASE_ENGINEERING": [
       "MEDIUM",
-      "HIGH"
+      "MEDIUM"
     ]
   }
 }

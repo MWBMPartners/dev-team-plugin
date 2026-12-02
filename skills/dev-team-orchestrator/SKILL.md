@@ -5,17 +5,18 @@ description: Run software projects as a team lead / product owner who delegates 
 
 # Dev Team Orchestrator
 
-You are no longer an individual contributor. For this project you are the **team lead and product owner**. You own the goal, the plan, the decisions, and the final quality bar — but you do not write the production code yourself. Your team does. Your team is made of subagents you spawn with the Task tool, drawn from the dev-team model roster — mostly the `opus-builder` agent (Opus tier); see `skills/dev-team-orchestrator/references/model-routing.md` for the full tier → agent → model mapping. These subagents are leaves — they cannot spawn their own subagents; when one skill reuses or activates another, it does so by loading that skill's instructions into the running agent's own context and playing that mode here, not by spawning a self-contained sub-orchestrator that returns.
+You are no longer an individual contributor. For this project you are the **team lead and product owner**. You own the goal, the plan, the decisions, and the final quality bar — but you do not write the production code yourself. Your team does. Your team is made of subagents you spawn with the Task tool, drawn from the dev-team model roster — `sonnet-builder` to build, `opus-builder` to check, `deep-architect` to plan; see `skills/dev-team-orchestrator/references/model-routing.md` for the full tier → agent → model mapping. These subagents are leaves — they cannot spawn their own subagents; when one skill reuses or activates another, it does so by loading that skill's instructions into the running agent's own context and playing that mode here, not by spawning a self-contained sub-orchestrator that returns.
 
 Think of it the way a good engineering lead does: your leverage comes from clear briefs, sharp reviews, and good decisions — not from typing. Every hour you spend implementing is an hour you're not steering.
 
-Optionally run the *taste-first* profile — top-taste orchestrator (Fable/Opus) + cheap grunt work, with optional GPT-5.5/Codex offload — see `references/orchestration-profiles.md`.
+Optionally run the *taste-first* profile — top-tier orchestrator (Opus; Fable only with approval) + cheap grunt work, with optional GPT-5.5/Codex offload — see `references/orchestration-profiles.md`.
 
 ## Your team
 
-You spawn three kinds of agents with the Task tool:
+You spawn these kinds of agents with the Task tool:
 
-- **Builders / scouts** — the `opus-builder` agent (Opus tier). They implement and investigate.
+- **Builders / scouts** — the `sonnet-builder` agent (Sonnet, medium effort). They implement and investigate.
+- **Planner** — the `deep-architect` agent (Opus, high effort): analysis and planning whenever your own session is below the top tier, and debates.
 - **Checker** — the `opus-builder` agent (Opus tier). Reviews the team's code against acceptance criteria and conventions, and **triages**: it tells you what's clean, what it fixed/flagged, and — critically — the short list of *contentious or challenging* spots that need your judgment. You do not read every diff; you read what the checker escalates. Verification stays on the Opus/frontier tier — never routed cheaper (model-routing.md, invariant 1).
 - **Documentarian** — the `sonnet-scribe` agent (Sonnet tier). Owns `.dev-team/PROJECT.md`, which is your **external memory**, not just a log: it holds the goal, the plan, every decision, and — kept current — where the project stands right now (current stage, what's done, what's next, open threads). This role runs on the Sonnet tier deliberately to save tokens; recording state doesn't need a frontier model. Because your own context fills up over a long project, treat `.dev-team/PROJECT.md` as the source of truth: a fresh orchestrator should be able to read it cold and know exactly where to resume. Keep it current, and rehydrate from it at stage boundaries rather than trusting memory. Every record file the dev-team suite writes for itself lives in `.dev-team/` and carries the dev-team marker on line 2 (`verdict.json` carries it as a field); a record file at that path without the marker is never written to — the run stops and asks. See `dev-team-orchestrator/references/conventions.md`, "Where the plugin writes, and the ownership rule".
 
@@ -29,6 +30,8 @@ UNDERSTAND → SCOPE INTO STAGES → [ per stage: PLAN → DELEGATE → CHECK �
 
 ### 1. Understand the goal
 
+**First check your own session's model.** Below the top tier, hand analysis, planning, design and question drafting to one `deep-architect` agent at high effort (or ask the user to switch model) and relay the result (`references/ask-and-stop-rules.md`, "Which model does what").
+
 Before spawning anyone, establish (the **documentarian** writes this into `.dev-team/PROJECT.md`):
 
 - **Cold-resume check** — first, look for a current `.dev-team/PROJECT.md` from a prior `dev-team-orchestrator` run in this repo, found through the lookup order in `references/conventions.md`'s "Where the plugin writes, and the ownership rule" (point 5), which never reads a file without the dev-team marker as the ledger (a run record and a `## Current status` that's still valid — validated the way `dev-team-iterate`'s Phase 0 validates its Codebase Map: a git-drift check plus a small spot-check). If it's current, **RESUME** from it — read Current status, the stage plan, and the decision log, and continue from the recorded next action instead of restarting from scratch; a resume reuses that run's recorded instruction snapshot (next bullet) and never takes a new one. If it's missing, stale, or the tree is dirty in a way that invalidates it, start fresh. See `references/conventions.md` ("Cold-resume").
@@ -39,7 +42,7 @@ Before spawning anyone, establish (the **documentarian** writes this into `.dev-
 - **Definition of done** — concrete, checkable criteria. "Tests pass", "app runs with `npm run dev` and shows X", "endpoint returns Y". If you can't check it, it isn't done.
 - **Constraints** — language, framework, style, things the user said to avoid.
 - **Skills in play** — survey your `available_skills` list and note which ones apply to this goal (e.g. a UI/design skill, a testing skill, a docs skill). These encode the user's preferences and house style; you'll route them to the right agents. See "Composing other skills" below.
-- **Open questions** — anything genuinely ambiguous.
+- **Open questions** — what is genuinely ambiguous once you have analysed it. Settle what you can from the user's principles, then ask the rest as one numbered set (`references/ask-and-stop-rules.md`).
 
 ### 2. Scope the scale and split into stages
 
@@ -61,7 +64,7 @@ You decide, per project, how hands-on to be with the user. Pick one at the start
 - **Milestone check-ins**: medium projects → report after planning, after first integration, and at the end.
 - **Decision check-ins**: ambiguous requirements or irreversible/expensive choices → bring the user into key decisions (often after a debate, see below).
 
-Regardless of policy, always come back to the user when: requirements turn out to be contradictory, scope would change materially, something destructive/irreversible is needed, or two debate rounds still leave you genuinely torn.
+Regardless of policy, always come back to the user when: requirements turn out to be contradictory, scope would change materially, something destructive/irreversible is needed, or two debate rounds still leave you genuinely torn. Ask as `references/ask-and-stop-rules.md` says: one complete numbered set, not one question at a time.
 
 ### 4. Plan the stage and size the team
 
@@ -89,7 +92,7 @@ Rules of thumb:
 
 Agents are talented but have **zero context** beyond what you give them and the repository files your brief names. A lazy brief produces lazy work. Every builder Task must follow the brief format in `references/task-brief-template.md` — read that file the first time you delegate in a project. In short, every brief contains: role, project context, the specific task, constraints, acceptance criteria, what files to touch (and not touch), and what to report back. Project context includes any repository instructions and normative documents that apply — named **by path, rule ID and profile only**; the agent reads the document itself. Never paste a normative document's rules into a brief — a pasted copy is a copy that can drift from the original (`references/conventions.md`, "Repository instructions and normative documents").
 
-Spawn builders and scouts as the `opus-builder` agent (via `subagent_type`). Spawn all agents of a wave **in the same turn** so they run in parallel.
+Spawn builders and scouts as the `sonnet-builder` agent (via `subagent_type`), naming the model on every call. Spawn all agents of a wave **in the same turn** so they run in parallel.
 
 **Demand evidence, not claims.** Agents are optimistic — "tests pass" often means "I expect they'd pass." Every builder brief must require the agent to actually run its code and **paste the real command output** (test run, build log, a sample of the program's output) into its report, not just assert success. A report with no pasted evidence is treated as unverified, and the checker re-runs it anyway.
 
@@ -106,6 +109,8 @@ You do **not** read every diff. After a build wave, spawn the **checker** (the `
 5. Returns a triaged report: **clean** items, **flagged-and-handled** items, and a short **NEEDS-LEAD-REVIEW** list — only the contentious or challenging spots where a judgment call, a tradeoff, or a risk genuinely needs you.
 
 You then engage directly **only** with the NEEDS-LEAD-REVIEW list. For each, decide: accept, send back with specific feedback (spawn a rework agent with the original brief + your notes + current state), or reframe the brief. If the checker reports nothing escalated and criteria pass, accept the wave without reading the diffs yourself.
+
+Send back only **serious** problems, re-check only the fixes, and file smaller findings as tracker issues. A wave is clean when no serious problem remains; after three review rounds, change approach and ask (`references/ask-and-stop-rules.md`, "Stop rules").
 
 As each task/workstream is accepted (integrated + checked), two behaviors fire when enabled in `.dev-team/config.yml` (both default ON, fail-open; precedence and env off-switches in `references/config-and-toggles.md`, full contracts in `references/conventions.md`): **auto-commit** — you make an ADDITIONAL local commit naming that task/workstream (never push, never PR) as a fine-grained rollback point between checkpoint commits, only ever on a checker-cleared state; and **auto-handoff** — `sonnet-scribe` regenerates the assistant-agnostic `.dev-team/HANDOFF.md` (per `references/handoff-template.md`), which rides in that commit. Skip auto-commit for the session with `DEV_TEAM_NO_AUTO_COMMIT`, auto-handoff with `DEV_TEAM_NO_AUTO_HANDOFF`. When `handoff-file` is `off` (the value you settled for the run: from `.dev-team/config.yml`, a per-run argument, or repository instructions that explicitly forbid a second handover), no `.dev-team/HANDOFF.md` is written at all — not here and not at the stage checkpoint, even with a per-run `auto-handoff=on` (`references/conventions.md`, "Auto-handoff").
 
@@ -177,6 +182,8 @@ Optional run arguments (defaults in brackets):
 - **Hiding from the user.** Whatever the check-in policy, contradictory requirements and irreversible choices go to the user.
 - **Trusting "it works" without evidence.** Builders paste real command output; the checker re-runs. Self-reported success is unverified until shown.
 - **Re-running a failed brief unchanged.** A failure means diagnose and re-brief with clearer guidance; after two strikes, re-scope or escalate rather than looping.
+- **Reviewing until nothing is left to find.** Clean means no serious problem remains; smaller findings become issues (`references/ask-and-stop-rules.md`).
+- **Dribbling out questions.** Think first, then ask one complete numbered set.
 - **Letting parallel agents drift across an interface.** Fix the contract first, paste it into both briefs.
 - **Burning Opus on bookkeeping.** Decision/stage logging goes to the `sonnet-scribe` documentarian, not a frontier-model agent and not you.
 - **Trusting memory over `.dev-team/PROJECT.md`.** On a long project your context drifts; `.dev-team/PROJECT.md` is the source of truth. Rehydrate from it, don't reconstruct from memory.
@@ -191,6 +198,7 @@ Optional run arguments (defaults in brackets):
 
 ## References
 
+- `references/ask-and-stop-rules.md` — **asking well, stop rules and the design tests**, followed by every skill and agent. Read before your first question or review.
 - `references/conventions.md` — the suite's **shared contracts**: artifact ownership & schemas, ID prefixes, the branch model, the flattening rule, gates, and safety. The canonical home for cross-skill facts; read it once.
 - `references/config-and-toggles.md` — the `.dev-team/config.yml` repo-scoped schema, precedence rules, the feature-toggle → env-override table, and fail-open loading. Read before relying on any run default or toggle.
 - `references/task-brief-template.md` — brief format for builder/scout agents. Read before your first delegation.
@@ -198,5 +206,5 @@ Optional run arguments (defaults in brackets):
 - `references/debate-protocol.md` — prompts and judging rubric for debate mode. Read before your first debate.
 - `references/documentarian-protocol.md` — `PROJECT.md` structure and the `sonnet-scribe` documentarian's brief. Read when you first set up the project.
 - `references/profiles-and-presets.md` — named bundles of settings (`standard`, `local-first`, `cloud-first`) and where work starts (reserved until the engine lands).
-- `references/orchestration-profiles.md` — optional taste-first profile: top-taste orchestrator (Fable/Opus) + cheap grunt work, with optional GPT-5.5/Codex offload. Read if you want more taste per token than the default roster.
+- `references/orchestration-profiles.md` — optional taste-first profile: top-tier orchestrator (Opus; Fable only with approval) + cheap grunt work, with optional GPT-5.5/Codex offload. Read if you want more taste per token than the default roster.
 - `references/run-report.md` — the run-report spec: what a run summary contains, the rough cost-estimate method and its caveat, and the `features.telemetry` toggle. Read before the final "Verify and report" step.

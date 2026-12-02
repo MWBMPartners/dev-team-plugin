@@ -12,8 +12,8 @@ const seed = JSON.parse(readFileSync(join(pluginRoot(), 'engine/data/catalogue.s
 const cfg = (o = {}) => ({ order: 'local-first', orderDecidedBy: 'test', askedBefore: true, askFirst: DEFAULT_ASK_FIRST, pin: {}, ...o });
 const local = ollamaEntries(['qwen2.5-coder:32b', 'llama3.2:3b']);
 
-test('role floors: a reviewer is never below tier 3; high risk raises a builder', () => {
-  assert.equal(requiredTier('reviewer'), 3); assert.equal(requiredTier('builder'), 2); assert.equal(requiredTier('builder', 'HIGH'), 3); assert.equal(requiredTier('scout'), 1);
+test('role floors: a reviewer is never below tier 3; high risk does not raise a builder', () => {
+  assert.equal(requiredTier('reviewer'), 3); assert.equal(requiredTier('builder'), 2); assert.equal(requiredTier('builder', 'HIGH'), 2); assert.equal(requiredTier('scout'), 1);
 });
 test('local-first: a capable local model builds; the cloud is not used', () => {
   const r = route({ role: 'builder', providers: ['claude', 'ollama'] }, [...seed, ...local], cfg());
@@ -117,7 +117,7 @@ test('minTier raises the need, so an approved Fable can actually be reached', ()
   assert.throws(() => route({ role: 'architect', minTier: 9 }, seed, cfg()), BadRequest);
 });
 test('risk is read ignoring capitals and an unknown risk is refused; role names are checked exactly', () => {
-  assert.equal(route({ role: 'builder', providers: ['claude'], risk: 'high' }, seed, cfg()).decision.tier, 3);
+  assert.equal(route({ role: 'builder', providers: ['claude'], risk: 'high' }, seed, cfg()).decision.tier, 2);
   assert.throws(() => route({ role: 'builder', risk: 'severe' }, seed, cfg()), BadRequest);
   assert.throws(() => route({ role: 'toString' }, seed, cfg()), BadRequest);
 });
@@ -133,7 +133,7 @@ test('pin versions keep their exact text in every yaml style', () => {
 });
 test('complex must be true or false; a lookalike never lowers the strength needed', () => {
   for (const bad of ['true', 1, 'yes']) assert.throws(() => route({ role: 'builder', providers: ['claude'], complex: bad }, seed, cfg()), BadRequest);
-  assert.equal(route({ role: 'builder', providers: ['claude'], complex: true }, seed, cfg()).decision.tier, 3);
+  assert.equal(route({ role: 'builder', providers: ['claude'], complex: true }, seed, cfg()).decision.tier, 2);
 });
 
 // ---- Fixes after the third independent review ----
@@ -317,9 +317,9 @@ test('every review type is at least tier 3 at normal risk or above (the checking
   for (const t of TASK_TYPES.filter((x) => /REVIEW|AUDIT/.test(x))) for (const r of ['NORMAL', 'HIGH', 'CRITICAL']) assert.ok(route({ role: 'reviewer', taskTypes: [t], risk: r, providers: ['claude'], approved: [] }, seed, cfg()).decision.tier >= 3, `${t} ${r}`);
 });
 test('effort: the lower level at low risk, the upper at high; MAXIMUM only when critical; nearest level the tool offers', () => {
-  assert.equal(wantedEffort(['MECHANICAL_IMPLEMENTATION'], 'LOW'), 'LOW'); assert.equal(wantedEffort(['MECHANICAL_IMPLEMENTATION'], 'HIGH'), 'MEDIUM');
+  assert.equal(wantedEffort(['TEST_EXECUTION'], 'LOW'), 'MINIMAL'); assert.equal(wantedEffort(['TEST_EXECUTION'], 'HIGH'), 'LOW');
   assert.equal(wantedEffort(['DEEP_PLANNING'], 'LOW', { escalate: true }), 'VERY_HIGH');
-  assert.equal(wantedEffort(['DEEP_PLANNING'], 'CRITICAL', { escalate: true }), 'MAXIMUM');
+  assert.equal(wantedEffort(['DEEP_PLANNING'], 'CRITICAL', { escalate: true }), 'VERY_HIGH'); // one step above high, never straight to maximum
   assert.equal(applyEffort('HIGH', ['low', 'medium', 'high']).exact, true);
   assert.equal(applyEffort('MAXIMUM', ['low', 'high']).level, 'high'); assert.equal(applyEffort('LOW', 'UNKNOWN').level, null);
 });
@@ -424,7 +424,7 @@ test('route names the agent file for Claude workers and leaves it out for other 
 test('agent files: each has name, description, model, effort and tools; old names are deprecated aliases; effort and models are as in the plan', () => {
   const dir = join(pluginRoot(), 'agents');
   const fm = (n) => Object.fromEntries(readFileSync(join(dir, `${n}.md`), 'utf8').split('---')[1].trim().split('\n').map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));
-  const plan = { scout: ['low', 'haiku'], scribe: ['low', 'sonnet'], engineer: ['medium', 'sonnet'], 'engineer-high': ['high', 'sonnet'], architect: ['xhigh', 'opus'], 'architect-high': ['high', 'opus'], 'architect-max': ['max', 'opus'], principal: ['max', 'fable'], 'principal-xhigh': ['xhigh', 'fable'], reviewer: ['high', 'opus'], 'reviewer-xhigh': ['xhigh', 'opus'] };
+  const plan = { scout: ['medium', 'haiku'], scribe: ['medium', 'sonnet'], engineer: ['medium', 'sonnet'], 'engineer-high': ['high', 'sonnet'], architect: ['xhigh', 'opus'], 'architect-high': ['high', 'opus'], 'architect-max': ['max', 'opus'], principal: ['max', 'fable'], 'principal-xhigh': ['xhigh', 'fable'], reviewer: ['high', 'opus'], 'reviewer-xhigh': ['xhigh', 'opus'] };
   for (const [n, [eff, model]] of Object.entries(plan)) { const f = fm(n); assert.equal(f.name, n); assert.equal(f.effort, eff); assert.equal(f.model, model); assert.ok(f.description && f.tools); }
   for (const n of ['opus-builder', 'sonnet-builder', 'sonnet-scribe', 'quick-edits', 'deep-architect']) assert.match(fm(n).description.replace(/^"/, ''), /^Deprecated alias for .+; removed in 2\.1\.0\./);
   for (const n of ['reviewer', 'reviewer-xhigh', 'scout']) assert.ok(!/Edit|Write/.test(fm(n).tools), `${n} must be read-only`);

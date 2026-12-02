@@ -18,6 +18,11 @@ The project's headline verdict is **not an average** — it's gated by the worst
 
 "Critical" = anything the goal/definition-of-done depends on, plus every security finding whose recorded status mislabels its real state (a silently-built `proposed`, an unrotated `ROTATE`, a `fixed-verified` that re-attacks successfully). State which rule fired and why.
 
+**Clean is not the same as the headline word.** A `PASS` or `PASS WITH GAPS` is clean only when no serious gap
+remains (`dev-team-orchestrator/references/ask-and-stop-rules.md`). A critical claim that is not VERIFIED, and
+any security or data-loss claim that is not VERIFIED, is always serious: it goes to the fix phase and is never
+filed away as a smaller finding.
+
 ## `.dev-team/VERIFICATION.md` structure
 
 ```markdown
@@ -98,16 +103,16 @@ Lead-style and short: the overall verdict first, then the integration result, th
 
 ## Fix phase (default `remediate=fix`)
 
-By default the run does **not** stop at the report — it corrects what it found by activating dev-team cycles on a `review-fix/<date>` branch, worst-first by severity:
+By default the run does **not** stop at the report — it corrects the **serious** problems it found by activating dev-team cycles on a `review-fix/<date>` branch, worst-first by severity. Serious, smaller, re-checks and the three-round limit are defined in `dev-team-orchestrator/references/ask-and-stop-rules.md`; smaller findings become tracker issues:
 
 1. **Route each item to the right sibling skill:**
    - FAILED/DRIFTED build, feature, or metric claims → `dev-team-iterate` (or `dev-team-orchestrator` for larger rework).
    - FAILED/DRIFTED security claims → `dev-team-security` (re-attack + fix). A review→security handoff must project the regression into `.dev-team/SECURITY.md`'s findings register (re-open the finding: `fixed-verified` → `open`, attach the fresh failing PoC and the V↔F id mapping). `.dev-team/SECURITY.md`'s register is the source of truth dev-team-security reads on resume; a verdict left only in `.dev-team/VERIFICATION.md` will not be picked up.
    - HOLLOW tests → a focused cycle to write tests that actually exercise the criterion.
-   - **Improvement findings (inefficiencies)** → a `dev-team-iterate` run with `focus=efficiency` (only when `improve=on`, the default) — make it faster / leaner / less redundant **even though nothing is broken**.
-2. **Modes:** `fix` (default) applies on the branch; `propose` lists fixes + owners and stops; `report` stops at the report. `improve=off` fixes only what's broken and leaves inefficiencies as recommendations.
+   - **Improvement findings (inefficiencies)** → a `dev-team-iterate` run with `focus=efficiency` (only when `improve=on`; off by default) — one pass; otherwise they are recorded as tracker issues.
+2. **Modes:** `fix` (default) applies on the branch; `propose` lists fixes + owners and stops; `report` stops at the report. `improve=off` (the default) fixes serious problems only.
 3. **Each fix runs with that skill's own gates and invariants** (tests stay green, no regressions, the feature spec gate for any feature work, security PoCs re-run).
-4. **Re-verify after every fix** — a remediated item isn't resolved until a fresh verification pass turns it VERIFIED. Update `.dev-team/VERIFICATION.md`, `.dev-team/verdict.json`, and the overall verdict.
+4. **Re-check each fix, and only the fixes** (three rounds at most) — a remediated item isn't resolved until that fresh check turns it VERIFIED. Update `.dev-team/VERIFICATION.md`, `.dev-team/verdict.json`, and the overall verdict.
 5. **Hand the branch back** for the user to review and merge; never auto-merge to `main`.
 
 Never mark anything resolved on the builder's say-so — the whole point of this skill is that resolution requires independent re-verification.

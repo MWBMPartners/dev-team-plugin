@@ -17,9 +17,9 @@ not the typing.
 | model            | cost-efficiency | intelligence | taste | role in the suite |
 |------------------|-----------------|--------------|-------|-------------------|
 | gpt-5.5 (Codex)  | 9 | 8 | 5 | optional cheap bulk executor (external — see "Codex offload") |
-| sonnet | 6 | 5 | 7 | scribe + mid build; the Claude fallback for bulk work |
-| opus | 4 | 8 | 8 | default builder + ALL verification |
-| fable | 2 | 9 | 9 | recommended orchestrator + hard reasoning |
+| sonnet | 6 | 5 | 7 | scribe + default builder and scout |
+| opus | 4 | 8 | 8 | planning + ALL verification |
+| fable | 2 | 9 | 9 | premium: only with the user's approval for the task |
 | haiku | 10 | 3 | 2 | trivial mechanical only (renames/formatting/boilerplate) |
 
 "cost-efficiency" is higher = cheaper: gpt-5.5 and haiku are cheapest, fable is priciest but top
@@ -27,9 +27,9 @@ taste + intelligence. Tune the numbers to your own subscription — the rules be
 table, so editing it changes the behaviour.
 
 ## The rules
-- **Orchestrator = top taste tier.** Run the dev-team *session* on Fable (best taste) — or Opus.
-  The plugin cannot set the session model for you; do it with `/model fable` before you start,
-  or pin it in settings: `{"model": "fable"}`. Everything the lead does — briefs, decisions,
+- **Orchestrator = top tier.** Run the dev-team *session* on Opus (Fable only if you choose the cost).
+  The plugin cannot set the session model for you; do it with `/model opus` before you start,
+  or pin it in settings: `{"model": "opus"}`. Everything the lead does — briefs, decisions,
   UI/API/copy, reviews — inherits that taste.
 - **Bulk / mechanical -> cheapest capable.** Clear-spec implementation, migrations, data
   analysis, codebase reading, boilerplate: send to the cheapest model that can do it — GPT-5.5
@@ -41,10 +41,8 @@ table, so editing it changes the behaviour.
   (below), never as a replacement for the Claude verifier.
 - **Cost is only a tie-breaker.** When axes conflict for anything that ships:
   intelligence > taste > cost.
-- **Escalate freely — judge the output, not the price tag.** These are defaults, not limits. If
-  a cheaper tier's output doesn't meet the bar, redo it on a smarter tier without asking;
-  escalating costs less than shipping mediocre work. (Standalone form of the model-routing
-  escalation rule.)
+- **Judge the output, not the price tag.** If a cheaper tier's output doesn't meet the bar, redo it with a
+  better brief or plan, as `model-routing.md`, "Escalation", says.
 
 ## Codex offload (GPT-5.5) — optional
 When the `openai/codex-plugin-cc` plugin (and the `codex` CLI) is installed, the lead can offload
@@ -71,7 +69,7 @@ token-hungry, low-taste grunt work to GPT-5.5 instead of spending Claude quota:
 4. Optionally: `/codex:setup --enable-review-gate`.
 
 ## How the lead applies this profile
-At project start on the taste-first profile: state the orchestrator tier (Fable/Opus), note
+At project start on the taste-first profile: state the orchestrator tier (Opus, or Fable if the user chose it), note
 whether Codex is available, and in each brief pick the endpoint per `model-routing.md` + these
 rules — Codex for bulk grunt work when present, Claude tiers otherwise, user-facing on a taste
 tier, verification on Opus. Nothing else in the suite changes.

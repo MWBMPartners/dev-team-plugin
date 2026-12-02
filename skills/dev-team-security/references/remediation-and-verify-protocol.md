@@ -107,4 +107,4 @@ These are recommendations for the user to approve — they change the build/CI p
 
 ## When the loop is done for a surface
 
-A surface is closed when every finding on it is `fixed-verified`, `proposed` (with the user), `accepted-documented`, `analysis-confirmed`, or `false-positive`, **and** a fresh red-team pass on it goes dry. Then move to the next surface; keep going until the global stop condition in `SKILL.md` (no unresolved High/Critical + red rounds dry + completeness critic satisfied, or budget hit).
+A surface is closed when every finding on it is `fixed-verified`, `proposed` (with the user), `accepted-documented`, `analysis-confirmed`, or `false-positive`, **and** a re-check of its fixes leaves no serious problem (three rounds at most, `dev-team-orchestrator/references/ask-and-stop-rules.md`). Then move to the next surface; keep going until the global stop condition in `SKILL.md` (no unresolved High/Critical + fixes re-checked + completeness critic dealt with, or round limit or budget hit).

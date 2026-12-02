@@ -15,10 +15,10 @@ This is the **single source of truth**. You read it *first* every iteration and 
   "plan": [
     {"phase": "DISCOVER",  "mode": "featurefind+iterate-audit", "exit": "work queue seeded", "status": "done"},
     {"phase": "STABILIZE", "mode": "iterate",  "exit": "no High correctness/test gap",       "status": "in-progress"},
-    {"phase": "SECURE",    "mode": "security", "exit": "Phase-0 done; no unresolved Critical/High finding; rounds dry", "status": "pending"},
+    {"phase": "SECURE",    "mode": "security", "exit": "Phase-0 done; no unresolved Critical/High finding; every in-scope class tested and fixes re-checked", "status": "pending"},
     {"phase": "COMPLETE",  "mode": "orchestrator(feature)", "exit": "every High in-scope gap built-or-queued", "status": "pending"},
     {"phase": "POLISH",    "mode": "iterate",  "exit": "no High UX/perf item",                 "status": "pending"},
-    {"phase": "VERIFY",    "mode": "review",   "exit": "complete review pass: overall PASS @ last_commit", "status": "pending"}
+    {"phase": "VERIFY",    "mode": "review",   "exit": "clean complete review pass @ last_commit", "status": "pending"}
   ],
   "phase_cursor": 1,
   "state": "RUNNING",                         // RUNNING | BLOCKED | DONE
@@ -33,7 +33,7 @@ This is the **single source of truth**. You read it *first* every iteration and 
   "cycle": 7,
   "cap": 30,                                    // convergence backstop — stops a loop that can't reach done; NOT cost control
   "verify": {"commit": null, "claim_groups": [], "integration": "pending", "completeness_critic": "pending"},
-  "verified_at_commit": "a1b2c3d",              // last_commit at which the most recent VERIFY produced overall PASS; null until then
+  "verified_at_commit": "a1b2c3d",              // last_commit at which the most recent VERIFY was clean (no serious problem); null until then
   "budget": {
     "posture": "balanced",            // active models= cost posture (economy|balanced|max)
     "autotighten": true,              // step posture down one step when frontier spend runs heavy
@@ -64,7 +64,7 @@ Values written before v1.5.0 — `queue.backlog`, `queue.feature_gaps`, `queue.f
 
 ### The `budget` block — a heuristic trend that can auto-tighten the build tier (never verification)
 
-`budget` is a spawn-count trend, not a bill: `spawns_by_tier` tallies how many `deep-architect`/`opus-builder`/`sonnet-scribe`/`quick-edits` subagents this run has spawned so far, and `cycles` tracks how many loop iterations contributed to that tally. The `sonnet-scribe` documentarian increments it during **RECORD** (step 7) each cycle, from the spawns that cycle actually made. It counts **spawns, not credits** — there is no billing API to reconcile against, so never read it as spend, only as a coarse trend.
+`budget` is a spawn-count trend, not a bill: `spawns_by_tier` tallies how many `deep-architect`/`opus-builder`/`sonnet-builder`/`sonnet-scribe`/`quick-edits` subagents this run has spawned so far, and `cycles` tracks how many loop iterations contributed to that tally. The `sonnet-scribe` documentarian increments it during **RECORD** (step 7) each cycle, from the spawns that cycle actually made. It counts **spawns, not credits** — there is no billing API to reconcile against, so never read it as spend, only as a coarse trend.
 
 `posture` mirrors the active `models=` cost posture (see `model-routing.md`, "Cost posture") and `spend_posture` (`nominal | heavy | tighten`) reflects whether frontier spend is running hot. When `autotighten` is `true` (the default; set `budget-autotighten=off` to disable), the RECORD step can act on that trend:
 
@@ -123,7 +123,7 @@ Play lead for the selected mode, following that sibling skill's protocol for **e
 - **Heartbeat the lease:** re-stamp the lock `ts` at each sub-step (after the contract, after the delegate wave, after the checker) so a healthy-but-slow cycle never looks crashed.
 - **Auto-commit** (repo config `features.auto-commit`, default on; per-session off-switch env `DEV_TEAM_NO_AUTO_COMMIT`; per-run `auto-commit=on|off`; **fail-open** — absent/unreadable config keeps the default). When on, commit each **COMPLETED-AND-CHECKED** task/workstream as its own **LOCAL** commit on the run branch (message names the task/workstream) — **NEVER push, NEVER open a PR**. These are ADDITIONAL fine-grained rollback points **BETWEEN** the per-cycle checkpoint commit, never replacing it, and only for integrated+checked units the checker cleared — preserving "never commit a broken/unverified state." They advance the run-branch HEAD *during* the cycle but do **NOT** write `autopilot.json` mid-cycle: the read-first/write-last discipline is unchanged, and `last_commit` is refreshed to the current HEAD at RECORD (step 7). When off, the cycle lands only its single per-cycle checkpoint commit, as today.
 - **Auto-handoff** (repo config `features.auto-handoff`, default on; per-session off-switch env `DEV_TEAM_NO_AUTO_HANDOFF`; per-run `auto-handoff=on|off`; **fail-open**). When on, `sonnet-scribe` regenerates `.dev-team/HANDOFF.md` after **EVERY** completed task/workstream (not only at RECORD/stage checkpoints) — an **ASSISTANT-AGNOSTIC** resume card at the fixed path `.dev-team/HANDOFF.md` that ANY LLM coding tool (Claude, Codex, Gemini, etc.) can read cold. It rides in that task's auto-commit so it travels with the repo; never auto-pushed. When off, `.dev-team/HANDOFF.md` is regenerated only at RECORD, as today. **Handoff file** (repo config `features.handoff-file`, default on; per-run `handoff-file=on|off`; no per-session env switch; a missing value counts as unset, an unrecognised one as `off`, the cautious value): settled once, at bootstrap, and recorded in `.dev-team/PROJECT.md`'s House style (`mission-and-done.md`, Bootstrap step 4); every documentarian brief carries it as `handoff-file: on|off (settled by the lead)`. When `off` — which a repository instruction that explicitly forbids a second handover amounts to, unless `.dev-team/config.yml` sets a value — NO `.dev-team/HANDOFF.md` is written at all, neither per task nor at RECORD, and auto-handoff is off with it, even with a per-run `auto-handoff=on`; resume uses `.dev-team/PROJECT.md` and `autopilot.json` (`skills/dev-team-orchestrator/references/conventions.md`, "Auto-handoff").
-- **VERIFY mode is report-only:** run review with `remediate=report` on the run branch — verdicts only, no fix phase, no `review-fix` branch. Accumulate its workstream results into `verify` (claim-groups done, integration, completeness_critic). A VERIFY *phase* completes only when a full review pass at the current `last_commit` reports overall PASS (see `mission-and-done.md`); on that completion set `verified_at_commit = last_commit`.
+- **VERIFY mode is report-only:** run review with `remediate=report` on the run branch — verdicts only, no fix phase, no `review-fix` branch. Accumulate its workstream results into `verify` (claim-groups done, integration, completeness_critic). A VERIFY *phase* completes only when a full review pass at the current `last_commit` is clean (see `mission-and-done.md`, "VERIFY completion rule"); on that completion set `verified_at_commit = last_commit`.
 
 Keep your own context thin (see Context hygiene).
 

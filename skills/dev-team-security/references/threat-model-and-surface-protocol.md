@@ -8,7 +8,7 @@ All work here is read-only and against a **local/sandboxed instance** the user o
 
 ## Step 1 — Security scout (read-only)
 
-Spawn scout agent(s) (the `opus-builder` agent, Opus tier, modify nothing — model routing: `skills/dev-team-orchestrator/references/model-routing.md`) to answer:
+Spawn scout agent(s) (the `sonnet-builder` agent, Sonnet, modify nothing — model routing: `skills/dev-team-orchestrator/references/model-routing.md`) to answer:
 
 Also apply "Repository instructions and normative documents" (orchestrator conventions.md): report the repository's instruction files and any normative documents, with their rule-ID scheme and profiles.
 

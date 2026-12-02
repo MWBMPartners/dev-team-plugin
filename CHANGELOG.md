@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed (1.7.1)
+
+- **Ask well, and know when to stop.** A new shared rule,
+  `skills/dev-team-orchestrator/references/ask-and-stop-rules.md`, that every skill follows: think first and
+  ask one complete, numbered set of questions; analysis gets one pass plus one check if risky; a review is
+  clean when no serious problem (data loss, security, wrong behaviour a user would meet, broken build)
+  remains; only the fixes are re-checked; smaller findings become tracker issues (listed in the report when
+  issue sync is off); three rounds, then change approach and ask; finished work is not held behind an open
+  design discussion; designs must be right first time, flexible, sensible and user-friendly.
+- **Security:** `rounds` now defaults to 3 (was "until dry", at most 4). The full checklist is still covered.
+- **Review:** the fix phase fixes serious problems only, and `improve` now defaults to `off` (was `on`).
+- **Autopilot:** the final check passes when no serious problem remains (`PASS`, or `PASS_WITH_GAPS` with
+  only smaller gaps, recorded), and pauses to ask after a third round that still has one.
+- **Featurefind:** one extra research pass after the completeness check, not a loop. **CI medic:** at most
+  three fix attempts per failing check.
+- **Which model does what.** Planning and review run on the top tier (Opus) at high effort; gathering and
+  building on Sonnet or Haiku at medium; a lead on a lower model hands planning to a top-tier agent; every
+  agent call names its model. **`balanced` (the default) now builds and scouts on Sonnet** (was Opus);
+  `economy` uses Haiku for simple work and keeps planning on Opus; `max` (user's choice only) still builds on
+  Opus. Failed building goes back to planning rather than up to Opus. Engine data follows: effort capped at
+  high unless escalated; planning and review floors at tier 3; building prefers at most tier 2 (this lowers
+  the minimum for complex building and refactoring at high risk from 3 to 2). Extra-high and max agents need
+  approval.
+- **Engine:** `route` no longer raises a building job to the top tier for high or critical risk or `complex`
+  (review and planning floors are unchanged), and answers `NEEDS_APPROVAL` for effort above high until
+  `approved` holds `effort-above-high`.
+- **Serious now includes the unproven:** a critical claim that is not verified, and any unverified security or
+  data-loss claim, keeps a review from being clean.
+
 ### Added
 - Draft wiki pages (`docs/wiki-drafts/`) and a milestone and project-board setup guide (`.claude/plans/tracker-setup.md`), because the milestones, board and wiki could not be created with the tools available. Ten tracking issues (#50 to #59) were opened under #46.
 

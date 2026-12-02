@@ -29,15 +29,18 @@ function strList(v, name) {
   return v.map(lc);
 }
 
-/** The lowest tier the job needs. Higher risk or a complex change raises a builder's floor by one. */
+// Kinds of work that count as building. Complexity and risk in these are handled by the plan (and by review),
+// not by a stronger builder: the task table never raises a building job above the fast tier.
+const BUILDING = new Set(['MECHANICAL_IMPLEMENTATION', 'ROUTINE_IMPLEMENTATION', 'COMPLEX_IMPLEMENTATION', 'REFACTOR', 'MIGRATION', 'TEST_AUTHORING', 'ROUTINE_DEBUGGING', 'DOCUMENTATION', 'HOUSEKEEPING', 'CI_CD', 'RELEASE_ENGINEERING', 'TEST_EXECUTION', 'STATIC_ANALYSIS', 'BUILD_VALIDATION']);
+const BUILD_TIER = 2;
+
+/** The lowest tier the job needs, from the role alone. Risk and `complex` are checked but never raise it. */
 export function requiredTier(role, risk = 'NORMAL', complex = false) {
   if (typeof role !== 'string' || !Object.hasOwn(ROLE_FLOOR, role)) throw new BadRequest(`unknown role "${String(role).slice(0, 30)}"`);
   if (complex !== undefined && typeof complex !== 'boolean') throw new BadRequest('complex must be true or false');
   const rk = String(risk).toUpperCase();
   if (!RISKS.includes(rk)) throw new BadRequest(`risk must be one of ${RISKS.join(', ')}`);
-  let t = ROLE_FLOOR[role];
-  if (role === 'builder' && (rk === 'HIGH' || rk === 'CRITICAL' || complex)) t = 3;
-  return t;
+  return ROLE_FLOOR[role];
 }
 
 export const isAskFirst = (m, list) => (m.pinnedId && list.includes(lc(m.pinnedId))) || list.includes(lc(m.alias)) || list.includes(lc(m.id)) || m.classes.some((c) => list.includes(lc(c))) || (!m.priced && list.includes('unpriced'));
@@ -60,7 +63,10 @@ export function route(req, models, cfg) {
     let f;
     try { f = floorFor(req.taskTypes, String(req.risk ?? 'NORMAL').toUpperCase()); } catch (e) { throw new BadRequest(e instanceof Error ? e.message : 'bad taskTypes'); }
     // The task table can only RAISE what the role already needs, never lower it.
-    need = Math.max(need, f.minimumTier, 1); preferred = Math.max(preferred, f.preferredTier, need); floorReasons = f.reasons;
+    const building = (req.role === 'builder' || req.role === 'mechanical') && req.taskTypes.every((x) => BUILDING.has(x));
+    const cap = (t) => (building ? Math.min(t, BUILD_TIER) : t);
+    need = Math.max(need, cap(f.minimumTier), 1); preferred = Math.max(preferred, cap(f.preferredTier), need); floorReasons = f.reasons;
+    if (building && f.preferredTier > BUILD_TIER) floorReasons = [...f.reasons, 'This is building work, so it stays on the fast tier: the plan and the review carry the difficulty.'];
     const zero = f.preferredTier === 0;
     // (A reviewer's own role floor is already tier 3 at every risk, and the table can only raise it.)
     preferred = Math.max(preferred, need);
@@ -158,13 +164,21 @@ export function route(req, models, cfg) {
   reasons.push(`Order was decided by ${cfg.orderDecidedBy}.`);
   reasons.push(`${pick.alias} was chosen as the cheapest qualifying model${other(pick) === 0 && req.role === 'reviewer' && req.builtBy ? ', from a different provider than the builder' : ''}.`);
   if (heldBack.length) reasons.push(`Held back until you approve: ${heldBack.map((x) => `${x.model.alias} (${x.why})`).join('; ')}.`);
+  // Effort above high is premium: it needs an explicit yes for this task, whether it came from an escalation or
+  // from the only agent file there is for this role and model. Local models cost nothing and are exempt.
+  const effort = effortFor(req, pick);
+  const agent = agentFor(req, pick);
+  if (!pick.local && !approved.includes(EFFORT_APPROVAL) && aboveHigh(effort, agent)) {
+    const q = { id: 'approve-effort', ask: `This ${req.role} job would run ${pick.alias} above high effort, which costs more. May I, for this task only? If so, add "${EFFORT_APPROVAL}" to "approved".`, suggested: 'no — run it at high effort' };
+    return { ok: false, code: 'NEEDS_APPROVAL', decision: null, reasons: [...reasons, 'Effort above high needs your approval first.'], dropped, heldBack: [{ model: pick.alias, provider: pick.provider, why: 'effort above high needs approval' }], questions: [...questions, q] };
+  }
   const independence = req.role !== 'reviewer' ? null : !req.builtBy ? 'UNKNOWN' : lc(pick.provider) !== lc(req.builtBy) ? 'CROSS_PROVIDER' : 'SAME_PROVIDER_FRESH_AGENT';
   const warnings = [];
   if (pick.pinnedId) warnings.push('A pinned version is set. Some tools accept only a model alias when starting a worker; if this one does, say so and stop rather than use another version.');
   if (!pick.verified) warnings.push(`${pick.provider} has not been tried against a real account (unverified).`);
   return {
     ok: true, code: 'OK',
-    decision: { effort: effortFor(req, pick), provider: pick.provider, model: pick.alias, exactId: pick.pinnedId ?? null, tier: pick.tier, local: pick.local, costBand: pick.costBand, independence, spawn: { provider: pick.provider, model: pick.alias, exactId: pick.pinnedId ?? null, ...agentFor(req, pick) } },
+    decision: { effort, provider: pick.provider, model: pick.alias, exactId: pick.pinnedId ?? null, tier: pick.tier, local: pick.local, costBand: pick.costBand, independence, spawn: { provider: pick.provider, model: pick.alias, exactId: pick.pinnedId ?? null, ...agent } },
     reasons, dropped, heldBack: heldBack.map(brief), alternatives: usable.slice(1, 4).map((m) => ({ model: m.alias, provider: m.provider, exactId: m.pinnedId ?? null })), warnings, questions,
   };
 }
@@ -179,9 +193,17 @@ function effortFor(req, pick) {
   return { wanted, ...applyEffort(wanted, pick.effortLevels ?? 'UNKNOWN') };
 }
 
+/** The word in "approved" that allows effort above high for one task. */
+export const EFFORT_APPROVAL = 'effort-above-high';
+const HIGHER = ['xhigh', 'very_high', 'max', 'maximum'];
+/** Would this job really run above high effort: the level set on the tool, or the level of the agent file started? */
+function aboveHigh(effort, agent) {
+  return HIGHER.includes(String(effort?.level ?? '').toLowerCase()) || ['VERY_HIGH', 'MAXIMUM'].includes(agent.agentLevel);
+}
+
 /** For Claude Code workers: the agent file to start (it carries the effort). Other providers have none. */
 function agentFor(req, pick) {
   if (pick.provider !== 'claude' || !Array.isArray(req.taskTypes)) return {};
   const wanted = wantedEffort(req.taskTypes, String(req.risk ?? 'NORMAL').toUpperCase(), { escalate: req.escalateEffort === true });
-  try { const a = claudeAgentFile(req.role, wanted, pick.tier); return { agentFile: a.file, agentNote: a.note }; } catch { return {}; }
+  try { const a = claudeAgentFile(req.role, wanted, pick.tier); return { agentFile: a.file, agentNote: a.note, agentLevel: a.level }; } catch { return {}; }
 }

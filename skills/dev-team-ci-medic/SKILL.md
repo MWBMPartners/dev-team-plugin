@@ -1,6 +1,6 @@
 ---
 name: dev-team-ci-medic
-description: Watch a repo's open pull requests for failing CI checks and resolve them safely, as a team lead delegating to opus-builder (Opus tier — diagnosis and all verification) and sonnet-scribe (Sonnet tier — run summaries), with quick-edits (Haiku tier) used only for the purely mechanical autofix step. Classifies every failing check as SAFE-AUTO (formatter/autofix-linter/import-sort/deterministic-regen — fixed, checker-verified, and pushed to the PR branch automatically), FLAKY (rerun and re-evaluate), REAL (a genuine test/type/build/logic failure — diagnosed and PROPOSED, never made to pass by editing the test), or BLOCKED (missing secret/runner/infra/outage — reported, not fixed). Default posture is `autofix=safe`: safe classes auto-resolve, everything else is surfaced with a concrete proposed fix — there is no blanket auto-resolve mode. Use when the user wants to "watch my PRs", "fix CI failures", "monitor checks", "ci medic", "auto-fix PR checks", or keep a PR green while they step away. Runs interactively, via `/dev-team-watch-prs`, looped with `/loop <interval> /dev-team-watch-prs`, or as a scheduled cloud routine (`/schedule`). Sibling of dev-team-orchestrator and dev-team-ship — reuses the orchestrator/review machinery (briefs, checker, evidence-not-claims) scoped to CI-failure remediation on pull requests you own. Never edits a test's assertions to make it pass, never pushes to main or force-pushes, and never touches a PR it doesn't own without explicit per-PR opt-in. Do NOT use to build features (dev-team-orchestrator/iterate) or to stand up the pipeline itself (dev-team-ship) — this skill only reacts to CI failures already happening on open PRs, and does not attack systems the user doesn't own.
+description: Watch a repo's open pull requests for failing CI checks and resolve them safely, as a team lead delegating to opus-builder (Opus tier — diagnosis and all verification), sonnet-builder (building fixes) and sonnet-scribe (Sonnet tier — run summaries), with quick-edits (Haiku tier) used only for the purely mechanical autofix step. Classifies every failing check as SAFE-AUTO (formatter/autofix-linter/import-sort/deterministic-regen — fixed, checker-verified, and pushed to the PR branch automatically), FLAKY (rerun and re-evaluate), REAL (a genuine test/type/build/logic failure — diagnosed and PROPOSED, never made to pass by editing the test), or BLOCKED (missing secret/runner/infra/outage — reported, not fixed). Default posture is `autofix=safe`: safe classes auto-resolve, everything else is surfaced with a concrete proposed fix — there is no blanket auto-resolve mode. Use when the user wants to "watch my PRs", "fix CI failures", "monitor checks", "ci medic", "auto-fix PR checks", or keep a PR green while they step away. Runs interactively, via `/dev-team-watch-prs`, looped with `/loop <interval> /dev-team-watch-prs`, or as a scheduled cloud routine (`/schedule`). Sibling of dev-team-orchestrator and dev-team-ship — reuses the orchestrator/review machinery (briefs, checker, evidence-not-claims) scoped to CI-failure remediation on pull requests you own. Never edits a test's assertions to make it pass, never pushes to main or force-pushes, and never touches a PR it doesn't own without explicit per-PR opt-in. Do NOT use to build features (dev-team-orchestrator/iterate) or to stand up the pipeline itself (dev-team-ship) — this skill only reacts to CI failures already happening on open PRs, and does not attack systems the user doesn't own.
 ---
 
 # Dev Team CI Medic
@@ -36,8 +36,8 @@ is reported, not attempted. There is no mode that auto-resolves everything — s
 - **Fixer** — for **SAFE-AUTO** failures, the mechanical edit (running the formatter/linter
   `--fix`, re-sorting imports, regenerating a deterministic file) is delegated to `quick-edits`
   (Haiku tier) — it is pure, reversible, judgment-free mechanics. Anything that needs judgment,
-  including edge cases inside a nominally SAFE-AUTO class, stays on `opus-builder`. For **REAL**
-  failures, `opus-builder` diagnoses and drafts the proposed fix; it only *builds* that fix
+  including edge cases inside a nominally SAFE-AUTO class, goes to `sonnet-builder`. For **REAL**
+  failures, `opus-builder` diagnoses and drafts the proposed fix; `sonnet-builder` only *builds* that fix
   through the gated remediation cycle (brief → build → checker), never by hand-editing a test's
   expectations.
 - **Checker / verifier** — the `opus-builder` agent (Opus tier). Re-runs the exact failing
@@ -87,7 +87,7 @@ For each watched PR (see Arguments for scope):
    the actual failure logs for each.
 2. Classify each failure against the table above.
 3. **SAFE-AUTO**: check out the PR's head branch; reproduce the check locally where possible;
-   apply the minimal mechanical fix (`quick-edits` for pure-mechanical cases, `opus-builder`
+   apply the minimal mechanical fix (`quick-edits` for pure-mechanical cases, `sonnet-builder`
    otherwise); the checker re-runs the check and pastes passing evidence; commit
    (`ci-medic: fix <check> — <what changed>`) and push to the **PR branch only**; poll CI to
    confirm green.

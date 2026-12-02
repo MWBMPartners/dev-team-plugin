@@ -54,7 +54,7 @@ cost shape (did this lean on Fable/Opus heavily, or mostly cheap tiers?) is visi
 |---|---|
 | Reasoning (`fable`) | 9 |
 | Build/Verify (`opus`) | 6 |
-| Scribe (`sonnet`) — also the economy build endpoint | 2 |
+| Scribe (`sonnet`) — also the default builder | 2 |
 | Mechanical (`haiku`) | 1 |
 | Optional external bulk executor (GPT-5.5 / Codex), if used | 2 |
 

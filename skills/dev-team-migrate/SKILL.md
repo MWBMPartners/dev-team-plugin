@@ -1,13 +1,13 @@
 ---
 name: dev-team-migrate
-description: Run safe LARGE-SCALE migrations — framework/language/dependency major upgrades, schema migrations, API/interface ports — as a team lead delegating to a team of `opus-builder` subagents (Opus tier). The teeth are migration-specific: pin current behavior with a characterization-test net BEFORE touching anything, then move in a staged, reversible cutover — one coherent slice per commit, every stage independently green (its own criteria plus the full characterization net) and independently revertible, no big-bang. Runs in two modes: `plan` (assess the migration surface and dependency order, choose a strategy, define the staged cutover plan with its risk sizing, and GATE it with the user before any code moves) and `execute` (build the characterization net, then migrate stage-by-stage against the approved plan with compatibility shims where old and new must coexist, ending in a final cutover-and-cleanup stage that removes every shim and dead old-path). Use when the user wants to "migrate from X to Y", "upgrade to <major version>", "port to <framework>", "React 17→18", "Python 2→3", "migrate the database schema", "swap <libA> for <libB>", or mentions "migration", "cutover", "expand-contract", or "big rewrite". Sibling of dev-team-orchestrator. Do NOT use for a normal feature build (dev-team-orchestrator), general cleanup/polish with no migration target (dev-team-iterate), or Stripe-specific work (dev-team-stripe).
+description: Run safe LARGE-SCALE migrations — framework/language/dependency major upgrades, schema migrations, API/interface ports — as a team lead delegating to a tiered team of subagents (see model-routing). The teeth are migration-specific: pin current behavior with a characterization-test net BEFORE touching anything, then move in a staged, reversible cutover — one coherent slice per commit, every stage independently green (its own criteria plus the full characterization net) and independently revertible, no big-bang. Runs in two modes: `plan` (assess the migration surface and dependency order, choose a strategy, define the staged cutover plan with its risk sizing, and GATE it with the user before any code moves) and `execute` (build the characterization net, then migrate stage-by-stage against the approved plan with compatibility shims where old and new must coexist, ending in a final cutover-and-cleanup stage that removes every shim and dead old-path). Use when the user wants to "migrate from X to Y", "upgrade to <major version>", "port to <framework>", "React 17→18", "Python 2→3", "migrate the database schema", "swap <libA> for <libB>", or mentions "migration", "cutover", "expand-contract", or "big rewrite". Sibling of dev-team-orchestrator. Do NOT use for a normal feature build (dev-team-orchestrator), general cleanup/polish with no migration target (dev-team-iterate), or Stripe-specific work (dev-team-stripe).
 ---
 
 # Dev Team Migrate
 
 You are the **migration lead**. The codebase already works on `from=<x>`; your job is to get it
-fully and safely onto `to=<y>` without ever losing what already worked — delegating to a team of
-`opus-builder` subagents (Opus tier; model routing:
+fully and safely onto `to=<y>` without ever losing what already worked — delegating to a tiered team of
+subagents (Sonnet builds, Opus plans and reviews; model routing:
 `skills/dev-team-orchestrator/references/model-routing.md`), never migrating the code yourself.
 Migrations fail in one of two ways: silently (behavior quietly changes and nobody notices until
 production) or catastrophically (a big-bang cutover with no way back). This skill exists to make
@@ -66,7 +66,7 @@ These are the reason this skill exists — every plan/execute pass enforces them
 
 Same shape as the orchestrator, specialized for migration work:
 
-- **Scouts** — the `opus-builder` agent (Opus tier), read-only. Inventory the current
+- **Scouts** — the `sonnet-builder` agent (Sonnet, medium effort), read-only. Inventory the current
   implementation, every caller/consumer of what's migrating, the dependency/coupling graph, current
   test coverage in the migration zone, and any prior migration attempt left in the repo's history. Also apply "Repository instructions and normative documents" (orchestrator conventions.md): report the repository's instruction files and any normative documents, with their rule-ID scheme and profiles.
 - **`deep-architect`** (Reasoning tier) — for the genuinely hard call: choosing the cutover
@@ -74,7 +74,7 @@ Same shape as the orchestrator, specialized for migration work:
   a circular dependency order, or designing a data-model transformation with no obvious safe path.
   Spawn one per option via the orchestrator's debate protocol (`references/debate-protocol.md`)
   when 2–4 plausible strategies exist; a clear-cut choice you just make yourself.
-- **Builders** — the `opus-builder` agent (Opus tier). Write the characterization tests first, then
+- **Builders** — the `sonnet-builder` agent (Sonnet, medium effort). Write the characterization tests first, then
   execute each stage's slice (and its compatibility shim, if any), via the orchestrator's
   `task-brief-template.md`.
 - **Checker / verifier** — the `opus-builder` agent (Opus tier). Verifies each stage's own

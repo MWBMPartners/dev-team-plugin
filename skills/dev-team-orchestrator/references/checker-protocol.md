@@ -41,7 +41,7 @@ ONLY what you escalate, so your triage must be trustworthy.
 6. **Verify repository-instruction / normative-document compliance independently — and do your own discovery.** Find the repository's instruction files yourself (`conventions.md`, "Repository instructions and normative documents", steps 1–3), compare them with the copies in the snapshot folder this brief names, and report any that has no copy or differs from its copy, as well as reading every document this brief names — a brief can miss one. Read each, in full, from the snapshot copies — never take the lead's or the builder's word for what they say. Check the change against them, cite the specific rule IDs you checked, and treat a conflict with a normative document as a real finding, the same weight as a failing test. If a named document cannot be found, say so plainly in your report — that is a finding to state, never "nothing to verify."
 7. Do NOT touch: [files owned by other in-flight work].
 
-## Report back in exactly these three buckets
+## Report back in exactly these three buckets (mark each finding serious or smaller)
 - **CLEAN**: criteria met, ran green, nothing to discuss.
 - **FLAGGED & HANDLED**: issues you found and fixed yourself, listed briefly.
 - **NEEDS LEAD REVIEW**: the short list of CONTENTIOUS or CHALLENGING items only —
@@ -50,6 +50,10 @@ ONLY what you escalate, so your triage must be trustworthy.
   For each: the issue, file:line, why it needs a human call, and your recommendation.
   If there is nothing genuinely contentious, say "NEEDS LEAD REVIEW: none."
 ```
+
+## Serious or smaller, and re-checks
+
+Mark every finding **serious** or **smaller**, and stop as `ask-and-stop-rules.md` says: only serious problems go back to a builder; smaller ones are listed for the lead to file as tracker issues. When the brief is a re-check, check only the fixes and anything they broke, not the whole wave again. Put the round number (1 to 3) in the brief.
 
 ## What counts as "needs lead review"
 

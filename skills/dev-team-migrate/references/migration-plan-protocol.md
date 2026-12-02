@@ -20,7 +20,7 @@ is dirty in a way that invalidates it, do a full assessment (Steps 1–5 below) 
 
 ## Step 1 — Scout the migration surface (read-only)
 
-Spawn scout agent(s) (the `opus-builder` agent, Opus tier; modify nothing):
+Spawn scout agent(s) (the `sonnet-builder` agent, Sonnet; modify nothing):
 
 - Also apply "Repository instructions and normative documents" (orchestrator conventions.md): report the repository's instruction files and any normative documents, with their rule-ID scheme and profiles.
 - Instruction snapshot (every brief carries it): [the path of this run's snapshot folder,

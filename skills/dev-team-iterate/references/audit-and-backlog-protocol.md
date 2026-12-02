@@ -19,7 +19,7 @@ Before scouting, find out whether a prior run already gathered the context. This
 
 ## Step 1 — Scout the repo (read-only)
 
-Spawn one or more scout agents (the `opus-builder` agent, Opus tier; modify nothing). They answer, as first-class outputs:
+Spawn one or more scout agents (the `sonnet-builder` agent, Sonnet; modify nothing). They answer, as first-class outputs:
 
 **Conventions (house style)** — same as the orchestrator's conventions scout:
 - Test framework + exact run command; current **coverage** (number, or an honest estimate from what's tested).

@@ -1,6 +1,6 @@
 ---
 name: dev-team-review
-description: Run an independent verification / QA pass over work done by the other dev-team skills, as a team lead delegating to a team of opus-builder subagents (Opus tier). It reads the .dev-team/PROJECT.md (and .dev-team/SECURITY.md) those skills wrote, extracts every claim — done-criteria, completed stages, shipped features and their specs, fixed security findings, decisions, the Codebase Map, the trajectory metrics — and spawns independent, adversarial verifier agents to PROVE each one actually works as intended, with fresh evidence. Defaults to read-only reporting; can optionally hand failures back for remediation. Use when the user wants to "verify", "QA", "review", "double-check", or "confirm everything works" after a dev-team-orchestrator / dev-team-iterate / dev-team-security run. Do NOT use to build features or for one-off questions; for verifying/QAing Stripe or payments code specifically, use dev-team-stripe (review mode).
+description: Run an independent verification / QA pass over work done by the other dev-team skills, as a team lead delegating to a tiered team of subagents (see model-routing). It reads the .dev-team/PROJECT.md (and .dev-team/SECURITY.md) those skills wrote, extracts every claim — done-criteria, completed stages, shipped features and their specs, fixed security findings, decisions, the Codebase Map, the trajectory metrics — and spawns independent, adversarial verifier agents to PROVE each one actually works as intended, with fresh evidence. Defaults to read-only reporting; can optionally hand failures back for remediation. Use when the user wants to "verify", "QA", "review", "double-check", or "confirm everything works" after a dev-team-orchestrator / dev-team-iterate / dev-team-security run. Do NOT use to build features or for one-off questions; for verifying/QAing Stripe or payments code specifically, use dev-team-stripe (review mode).
 ---
 
 # Dev Team Review
@@ -19,7 +19,7 @@ This is the **verification variant** of `dev-team-orchestrator`. It **reuses tha
 - **Default to unverified.** A claim is FAILED/UNVERIFIABLE until evidence forces VERIFIED. Optimism is the enemy.
 - **Evidence, not claims.** Every VERIFIED carries *fresh* pasted proof you generated now — a test run, a build log, the app's actual output, a screenshot — not a quote of what `.dev-team/PROJECT.md` said.
 - **Catch over-claiming and drift.** A primary output: claims in `.dev-team/PROJECT.md` with no evidence, or that don't match the code/reality. "Said done, isn't" is exactly what this skill exists to find.
-- **Verify read-only, then fix.** The verification phase changes nothing — it only gathers fresh evidence. The **fix phase that follows (default-on)** corrects what it found — bugs *and* inefficiencies, improving even what isn't broken — by activating the right dev-team cycle on a branch, then **re-verifies**. Set `remediate=report` for report-only.
+- **Verify read-only, then fix.** The verification phase changes nothing — it only gathers fresh evidence. The **fix phase that follows (default-on)** corrects the **serious** problems it found by activating the right dev-team cycle on a branch, then **re-checks those fixes** (three rounds at most). Smaller findings and inefficiencies become tracker issues (`dev-team-orchestrator/references/ask-and-stop-rules.md`). Set `remediate=report` for report-only.
 
 ## Your team
 
@@ -27,7 +27,7 @@ This is the **verification variant** of `dev-team-orchestrator`. It **reuses tha
 - **Runner** — a verifier (or dedicated agent) that actually launches the app and exercises flows using the user's `verify` / `run` skills (route them in the brief). Behavior verification, not just "tests pass."
 - **Completeness critic** — the `opus-builder` agent (Opus tier), end of pass. Confirms every claim in `.dev-team/PROJECT.md` was checked and flags any claim that had no evidence to begin with.
 - **Documentarian** — the `sonnet-scribe` agent (Sonnet tier). Writes the standalone **`.dev-team/VERIFICATION.md`** report (kept independent of the `.dev-team/PROJECT.md` whose claims are under review) and notes the verdict in `.dev-team/PROJECT.md`'s status.
-- **Remediation cycle** — by default, after the report, every gap and inefficiency is fixed by **activating the matching sibling skill** (`dev-team-iterate` for bugs/inefficiency/refactor, `dev-team-security` for security findings, `dev-team-orchestrator` for larger rework), on a branch, then **re-verified**. Same builder/checker discipline as the orchestrator.
+- **Remediation cycle** — by default, after the report, every serious gap is fixed by **activating the matching sibling skill** (`dev-team-iterate` for bugs/inefficiency/refactor, `dev-team-security` for security findings, `dev-team-orchestrator` for larger rework), on a branch, then **re-checked**. Same builder/checker discipline as the orchestrator.
 
 ## The operating loop
 
@@ -40,8 +40,8 @@ READ .dev-team/PROJECT.md (+ .dev-team/SECURITY.md) → EXTRACT CLAIMS + load pr
    → INTEGRATION CHECK (clean-room: build + run from a fresh checkout; do the primary task end-to-end)
    → COMPLETENESS CRITIC (every claim covered? evidence-less claims? regressions vs the last report?)
    → REPORT to .dev-team/VERIFICATION.md (+ machine-readable .dev-team/verdict.json): verdicts + overall + prioritized gaps
-   → FIX PHASE (default): activate dev-team cycles to correct EVERYTHING found — bugs AND
-        inefficiencies (improve even what isn't broken) — on a branch → RE-VERIFY → update report
+   → FIX PHASE (default): activate dev-team cycles to correct the SERIOUS problems on a branch
+        → RE-CHECK ONLY THE FIXES (3 rounds at most) → smaller findings to issues → update report
 ```
 
 ### 1. Read the recorded work & extract claims
@@ -101,23 +101,24 @@ The documentarian writes `.dev-team/VERIFICATION.md` (format in `references/verd
 
 ### 7. Fix phase — correct what was found (default-on)
 
-After the report, **don't stop at findings — fix them.** Activate dev-team cycles to correct every issue, on a `review-fix/<date>` branch, worst-first by severity — 'activate' here means you load that sibling's SKILL.md and play its lead in your own context (delegating builders/checker via the Task tool); you do not spawn a self-contained sub-orchestrator that returns:
+After the report, **don't stop at findings — fix the serious ones.** Activate dev-team cycles to correct every serious problem (data loss, security, wrong behaviour a user would meet, a broken build), on a `review-fix/<date>` branch, worst-first by severity — 'activate' here means you load that sibling's SKILL.md and play its lead in your own context (delegating builders/checker via the Task tool); you do not spawn a self-contained sub-orchestrator that returns:
 
 - **Bugs — FAILED / DRIFTED / HOLLOW** → a `dev-team-iterate` fix cycle (or `dev-team-orchestrator` for larger rework). HOLLOW → write tests that actually exercise the criterion.
 - **Security FAILED / DRIFTED** → `dev-team-security` (re-attack + fix). Before activating dev-team-security, re-open the affected finding in `.dev-team/SECURITY.md`'s register (status `fixed-verified` → `open`), attaching the fresh failing PoC/evidence and the V-0XX↔F-0XX mapping recorded in `.dev-team/VERIFICATION.md` — SECURITY.md's register is what dev-team-security reads, so the regression must be projected into it, not left only in VERIFICATION.md.
-- **Improvement findings (inefficiencies)** → a `dev-team-iterate` run with `focus=efficiency` — make it faster / leaner / less redundant **even though it isn't broken** (`improve=on`, the default). This is the explicit intent: fix bugs *and* improve inefficiencies.
+- **Smaller findings** → tracker issues (or listed in the report when issue sync is off); they start no further round.
+- **Improvement findings (inefficiencies)** → recorded the same way by default. With `improve=on`, one `dev-team-iterate` pass with `focus=efficiency` addresses them.
 
-Each fix runs with that skill's normal gates and invariants (incl. the feature spec gate if any feature work arises). **Re-verify after every fix** — a finding is resolved only when a fresh verification pass turns it VERIFIED; then update `.dev-team/VERIFICATION.md` and the overall verdict. The branch is handed back for review, never auto-merged to `main`.
+Each fix runs with that skill's normal gates and invariants (incl. the feature spec gate if any feature work arises). **Re-check each fix** — only the fixes, not the whole project again. A finding is resolved only when that fresh check turns it VERIFIED; after three rounds with a serious problem still open, stop and ask. then update `.dev-team/VERIFICATION.md` and the overall verdict. The branch is handed back for review, never auto-merged to `main`.
 
-Set `remediate=report` to stop at the report, `remediate=propose` to list fixes without applying, or `improve=off` to fix only what's broken and leave inefficiencies as recommendations.
+Set `remediate=report` to stop at the report, `remediate=propose` to list fixes without applying, or `improve=on` to include one pass at inefficiencies.
 
 ## Running inside the conductor
 
 `dev-team-autopilot` calls review as its **VERIFY mode**. When it does, the fix phase is **off** — the conductor owns remediation, not this skill:
 
 - **Report-only.** Run effectively as `remediate=report`: produce verdicts + `.dev-team/VERIFICATION.md` + `.dev-team/verdict.json` only. Do **not** enter the fix phase (step 7), do **not** create a `review-fix/<date>` branch, and do **not** "activate" sibling skills — the conductor's flattened model (it plays each mode itself; subagents can't spawn subagents) forbids it. Stay on the conductor's run branch and commit nothing (VERIFY is read-only).
-- **Hand failures back.** Each FAILED/DRIFTED/HOLLOW verdict is returned to the conductor, which queues it by **re-opening the matching phase** (bug → STABILIZE, security → SECURE, feature-spec drift → COMPLETE) and fixes it on a later one-cycle-per-commit iteration on the run branch — never inside the VERIFY cycle.
-- **One cycle = one workstream.** A single VERIFY iteration runs one claim-group or the clean-room integration check; the conductor accumulates results and treats the VERIFY *phase* as complete only when a full pass at the current commit reports overall PASS. Regression baseline under the conductor: diff against the report from the last *completed* VERIFY phase — the conductor's `verified_at_commit` in autopilot.json (the last commit where a full pass reported overall PASS), not the in-progress per-workstream `verify` struct at the current commit. The fix-phase arguments below apply to standalone runs only.
+- **Hand failures back.** Each serious FAILED/DRIFTED/HOLLOW verdict (smaller ones are recorded as issues and re-open nothing) is returned to the conductor, which queues it by **re-opening the matching phase** (bug → STABILIZE, security → SECURE, feature-spec drift → COMPLETE) and fixes it on a later one-cycle-per-commit iteration on the run branch — never inside the VERIFY cycle.
+- **One cycle = one workstream.** A single VERIFY iteration runs one claim-group or the clean-room integration check; the conductor accumulates results and treats the VERIFY *phase* as complete only when a full pass at the current commit is clean (`dev-team-autopilot/references/mission-and-done.md`, "VERIFY completion rule"). Regression baseline under the conductor: diff against the report from the last *completed* VERIFY phase — the conductor's `verified_at_commit` in autopilot.json (the last commit where a full pass was clean), not the in-progress per-workstream `verify` struct at the current commit. The fix-phase arguments below apply to standalone runs only.
 
 ## Arguments
 
@@ -126,8 +127,8 @@ Optional run arguments (defaults in brackets):
 - `target=auto|PROJECT.md|SECURITY.md|both|<path>` — what to verify against; the two file-name values select the ledgers at their `.dev-team/` paths (`.dev-team/PROJECT.md`, `.dev-team/SECURITY.md`), found through the lookup order [auto-detect both].
 - `scope=all|done-criteria|features|fixes|decisions|metrics` — which classes of claim to verify [all].
 - `depth=quick|standard|deep` — `quick`: re-run tests/build/lint + read-checks + git-trail. `standard`: + clean-room run & exercise primary flows + re-run the builder's pasted evidence. `deep`: + adversarial double-verification, edge/flaky cases, re-run security PoCs. [standard]
-- `remediate=fix|propose|report` — after the report: **fix** every gap + inefficiency via dev-team cycles on a branch then re-verify (default); **propose** lists fixes without applying; **report** stops at the report. [fix]
-- `improve=on|off` — whether the fix phase also addresses inefficiencies, not just bugs [on]. `off` = fix broken things only; inefficiencies stay recommendations.
+- `remediate=fix|propose|report` — after the report: **fix** every serious problem via dev-team cycles on a branch then re-check the fixes (default); **propose** lists fixes without applying; **report** stops at the report. [fix]
+- `improve=on|off` — whether the fix phase also makes one pass at inefficiencies [off]. `off` = fix serious problems only; the rest become tracker issues.
 - `branch=<name>` — branch the fix phase works on [`review-fix/<date>`].
 - `issues=off|sync|auto` — reflect this run's verdicts/findings in the repo's issue tracker. `sync` exports at the normal sync points; `auto` continuously reflects each verdict/finding as it is resolved/closed (per-task cadence). Both are dedup-safe and confirm-first on the first sync per repo. Platform is auto-detected from the git remote — GitHub via `gh`, GitLab via `glab`; a plain-git repo with no platform simply skips issue sync. See `skills/dev-team-orchestrator/references/issue-sync-protocol.md`. [off]
 
@@ -159,5 +160,5 @@ The suite's **shared contracts** — artifact ownership & schemas, ID prefixes, 
 - **Assuming unchecked = fine.** A claim you couldn't verify is UNVERIFIABLE on the report, not silently passed.
 - **Quoting old evidence.** Evidence must be generated in this pass; a pasted log from the build run doesn't count. Re-run the builder's exact pasted commands — stale or forged output is FAILED/DRIFTED, not a pass.
 - **Warm-tree-only checks.** Verify from a clean checkout; "works in my working tree" hides missing-from-manifest deps and uncommitted files.
-- **Fixing without re-verifying.** The fix phase corrects findings by default, but a finding is resolved only when a fresh verification pass turns it VERIFIED — never on the builder's say-so. Fixes go on a branch, not `main`.
+- **Fixing without re-verifying.** The fix phase corrects serious findings by default, but a finding is resolved only when a fresh verification pass turns it VERIFIED — never on the builder's say-so. Fixes go on a branch, not `main`.
 - **Editing the `.dev-team/PROJECT.md` you're reviewing.** Keep the verification artifact (`.dev-team/VERIFICATION.md`) independent; only the documentarian updates `.dev-team/PROJECT.md`'s status line.

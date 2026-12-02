@@ -11,3 +11,7 @@ happen for a list of phases, with the questions the owner should answer first.
 Settings come from `.dev-team/config.yml` (`routing:` and `profile:`), a per-computer file
 (`~/.dev-team/device.yml`) and the request; anything ambiguous stops routing instead of being guessed.
 Details of each setting: `skills/dev-team-orchestrator/references/model-routing.md`.
+
+Effort above high on a cloud model answers `NEEDS_APPROVAL` until `approved` holds `effort-above-high`. A builder
+doing building work stays at tier 2 or below whatever the risk or `complex` says (`minTier` still raises it on
+request); planning and review floors are unaffected.

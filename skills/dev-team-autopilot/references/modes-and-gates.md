@@ -74,11 +74,12 @@ These genuinely need the user before further progress is safe or sensible:
 - **Contradictory requirements** — the mission/spec conflicts with itself or with what the code must do; guessing would build the wrong thing.
 - **Destructive or irreversible operations** — data migration that drops/rewrites, anything touching production or external systems, a force-push, deleting user data. Never autonomous, even under `autonomy-envelope`.
 - **Two-strike failure** — a workstream that failed a clear re-brief twice: the plan is wrong, not the agent; stop throwing cycles at it.
+- **Three review rounds without converging** — a serious problem is still open after the third round on the same work (`dev-team-orchestrator/references/ask-and-stop-rules.md`).
 - **Unestablishable safety net + only behaviour-touching work left** — can't write characterization tests and everything remaining would change behaviour blind → conservative stop.
 - **Bootstrap pre-flight failures** — dirty tree, not a git repo.
 - **Only-gated-work-left** — no Bucket-1 work remains and the gate-ledger has items awaiting approval; the loop has done all it safely can.
 
-On a hard pause: set `blocked = {is:true, reason, since}`, `state:"BLOCKED"`, surface a clear one-line ask, and let the next GUARD end the loop. The user re-fires with the answer (or approves the queued items), which clears the block in REHYDRATE and resumes.
+On a hard pause: set `blocked = {is:true, reason, since}`, `state:"BLOCKED"`, surface the ask (every open question in one numbered set, each standing on its own), and let the next GUARD end the loop. The user re-fires with the answer (or approves the queued items), which clears the block in REHYDRATE and resumes.
 
 ## How the `gates` arg changes the buckets
 
